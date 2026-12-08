@@ -22,6 +22,10 @@
    17. Animaciones de aparición (.reveal)
    18. Media queries: tableta (≥ 48em) y escritorio (≥ 64em)
    19. Movimiento reducido
+
+   Mejoras visuales v2: fondo ambiental, canvas de topología de red (hero),
+   barra de progreso de lectura, tarjetas glass con spotlight y tilt 3D,
+   arranque animado de la terminal, badges luminosos y línea de tiempo progresiva.
    ========================================================================== */
 
 /* ==========================================================================
@@ -85,7 +89,15 @@
 
   /* Movimiento */
   --ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition: 0.25s var(--ease);
+}
+
+/* Propiedad registrada: permite animar la intensidad del spotlight de las tarjetas */
+@property --spot {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 /* ==========================================================================
@@ -131,6 +143,20 @@ body {
 body.nav-open,
 body.modal-open {
   overflow: hidden;
+}
+
+/* Fondo ambiental fijo: halos suaves + retícula de puntos (le da algo que "esmerilar" al glass) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 32rem at 88% -8%, rgba(100, 255, 218, 0.07), transparent 60%),
+    radial-gradient(38rem 30rem at -12% 42%, rgba(122, 162, 247, 0.07), transparent 60%),
+    radial-gradient(32rem 26rem at 100% 105%, rgba(100, 255, 218, 0.05), transparent 60%),
+    radial-gradient(rgba(143, 155, 189, 0.07) 1px, transparent 1px) 0 0 / 28px 28px;
 }
 
 img,
@@ -271,6 +297,9 @@ kbd {
    04. BOTONES Y CHIPS
    ========================================================================== */
 .btn {
+  position: relative;
+  isolation: isolate;               /* los pseudo-elementos con z-index -1 quedan bajo el texto */
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -284,7 +313,11 @@ kbd {
   line-height: 1;
   text-align: center;
   white-space: nowrap;
-  transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition), color var(--transition);
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    background-color var(--transition),
+    color var(--transition);
 }
 
 .btn:hover {
@@ -296,6 +329,7 @@ kbd {
 .btn:active {
   transform: translate(0, 0);
   box-shadow: none;
+  transition-duration: 0.1s;
 }
 
 .btn--primary {
@@ -304,9 +338,24 @@ kbd {
   font-weight: 600;
 }
 
+/* Destello diagonal que cruza el botón principal */
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.8s var(--ease-out);
+}
+
 .btn--primary:hover {
   color: var(--navy-900);
-  box-shadow: 3px 3px 0 0 var(--slate-100);
+  box-shadow: 3px 3px 0 0 var(--slate-100), 0 0 24px -6px rgba(100, 255, 218, 0.7);
+}
+
+.btn--primary:hover::after {
+  transform: translateX(120%);
 }
 
 .btn--outline {
@@ -314,8 +363,20 @@ kbd {
   color: var(--accent);
 }
 
-.btn--outline:hover {
-  background: var(--accent-tint);
+/* Relleno que avanza desde la izquierda */
+.btn--outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-tint-strong);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.btn--outline:hover::before {
+  transform: scaleX(1);
 }
 
 .btn--sm {
@@ -337,7 +398,7 @@ kbd {
   font-family: var(--font-mono);
   font-size: var(--fz-xs);
   line-height: 1.2;
-  transition: border-color var(--transition), color var(--transition), background-color var(--transition), transform var(--transition);
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition), transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
 }
 
 .chip:hover {
@@ -345,10 +406,12 @@ kbd {
   color: var(--accent);
   background: var(--accent-tint);
   transform: translateY(-2px);
+  box-shadow: 0 6px 16px -8px rgba(100, 255, 218, 0.55);
 }
 
 .chip:active {
-  transform: translateY(0);
+  transform: scale(0.96);
+  transition-duration: 0.08s;
 }
 
 /* ==========================================================================
@@ -372,6 +435,26 @@ kbd {
   background: rgba(10, 25, 47, 0.85);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+}
+
+/* Barra de progreso de lectura (main.js la crea y actualiza --scroll-progress) */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+}
+
+.scroll-progress__bar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(100, 255, 218, 0.15), var(--accent) 45%, #7aa2f7);
+  box-shadow: 0 0 10px rgba(100, 255, 218, 0.75), 0 0 2px rgba(100, 255, 218, 0.9);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left;
+  will-change: transform;
 }
 
 /* Clase añadida desde JS al desplazarse */
@@ -497,7 +580,7 @@ body.nav-open::before {
 
 .nav__link:hover,
 .nav__link.is-active,
-.nav__link[aria-current="true"] {
+.nav__link[aria-current] {
   color: var(--accent);
   text-decoration: none;
 }
@@ -508,14 +591,12 @@ body.nav-open::before {
   font-size: var(--fz-xs);
 }
 
-/* Indicador de sección activa */
-.nav__link.is-active,
-.nav__link[aria-current="true"] {
+/* Subrayado luminoso: crece al pasar el cursor y queda fijo en la sección activa */
+.nav__link {
   position: relative;
 }
 
-.nav__link.is-active::after,
-.nav__link[aria-current="true"]::after {
+.nav__link::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -523,7 +604,15 @@ body.nav-open::before {
   width: 1.25rem;
   height: 2px;
   background: var(--accent);
-  transform: translateX(-50%);
+  box-shadow: 0 0 8px rgba(100, 255, 218, 0.6);
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.nav__link:hover::after,
+.nav__link.is-active::after,
+.nav__link[aria-current]::after {
+  transform: translateX(-50%) scaleX(1);
 }
 
 /* ==========================================================================
@@ -569,6 +658,16 @@ main {
   background: var(--navy-600);
 }
 
+.js .section__header.reveal .section__title::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-out) 0.25s;
+}
+
+.js .section__header.reveal.is-visible .section__title::after {
+  transform: scaleX(1);
+}
+
 .section__header--center .section__title::after {
   display: none;
 }
@@ -608,23 +707,67 @@ main {
 
 .tech-list li {
   padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(100, 255, 218, 0.12);
   border-radius: var(--radius-sm);
   background: var(--accent-tint);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: var(--fz-xxs);
   line-height: 1.5;
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    border-color 0.35s,
+    background-color 0.35s;
+  transition-delay: calc(var(--i, 0) * 35ms);   /* --i lo asigna main.js: encendido en cascada */
+}
+
+.tech-list li:hover {
+  transform: translateY(-2px);
+  transition-delay: 0s;
+  border-color: rgba(100, 255, 218, 0.5);
+  background: rgba(100, 255, 218, 0.16);
+  box-shadow: 0 0 14px -3px rgba(100, 255, 218, 0.55);
+}
+
+/* Al pasar sobre una tarjeta, sus badges se iluminan en cascada */
+.project-card__inner:hover .tech-list li,
+.stack-card:hover .tech-list li {
+  border-color: rgba(100, 255, 218, 0.32);
+  box-shadow: 0 0 12px -5px rgba(100, 255, 218, 0.6);
 }
 
 /* ==========================================================================
    07. HERO
    ========================================================================== */
 .hero {
+  position: relative;
+  isolation: isolate;               /* el canvas (z-index -1) queda detrás del contenido */
   display: flex;
   align-items: center;
   min-height: 100vh;
   min-height: 100svh;
   padding-top: calc(var(--header-h) + var(--space-6));
+}
+
+/* Canvas de topología de red (creado por main.js). Ocupa todo el ancho de la ventana. */
+.hero__canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+
+.hero__canvas.is-ready {
+  opacity: 0.55;
 }
 
 .hero__grid {
@@ -707,6 +850,7 @@ main {
    08. TERMINAL CLI
    ========================================================================== */
 .terminal {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -768,6 +912,17 @@ main {
   scrollbar-color: var(--navy-600) transparent;
 }
 
+/* Textura sutil de líneas de barrido (estilo monitor) */
+.terminal__body {
+  background-image: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
+
+/* Resplandor durante la secuencia de arranque */
+.terminal.is-booting {
+  border-color: rgba(100, 255, 218, 0.45);
+  box-shadow: 0 20px 40px -20px var(--navy-shadow), 0 0 32px -8px rgba(100, 255, 218, 0.35);
+}
+
 .terminal__body::-webkit-scrollbar {
   width: 6px;
 }
@@ -801,6 +956,61 @@ main {
 .terminal__line a {
   color: var(--accent);
   text-decoration: underline;
+}
+
+/* Líneas de arranque: texto a la izquierda, estado [ OK ] a la derecha */
+.terminal__line--boot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.terminal__boot-text {
+  min-width: 0;
+}
+
+.terminal__time {
+  color: var(--slate-400);
+}
+
+.terminal__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  min-width: 3.6em;
+  white-space: nowrap;
+}
+
+/* Líneas sin estado (título del arranque): no reservan espacio a la derecha */
+.terminal__status:empty:not(.terminal__status--pending) {
+  display: none;
+}
+
+.terminal__status--pending::before {
+  content: "";
+  width: 0.75em;
+  height: 0.75em;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.terminal__status--ok {
+  color: var(--success);
+  text-shadow: 0 0 8px rgba(100, 255, 218, 0.5);
+  animation: status-pop 0.3s var(--ease-out);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes status-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
 }
 
 .terminal__form {
@@ -916,32 +1126,96 @@ main {
   transform: scale(0.97);
 }
 
-.project-card__inner {
+/* --------------------------------------------------------------------------
+   Tarjetas "glass" (proyectos, stack y certificaciones):
+   vidrio esmerilado, borde degradado, spotlight que sigue al cursor
+   (--mouse-x / --mouse-y) e inclinación 3D (--tilt-x / --tilt-y) desde main.js.
+   El efecto de aparición usa la propiedad independiente "translate", así que
+   "transform" queda libre para el tilt sin conflictos de especificidad.
+   -------------------------------------------------------------------------- */
+.project-card__inner,
+.stack-card,
+.cert-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --lift: 0px;
+  --tilt-speed: 0.5s;
   position: relative;
+  border: 1px solid rgba(143, 155, 189, 0.14);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(26rem circle at var(--mouse-x) var(--mouse-y), rgba(100, 255, 218, calc(var(--spot) * 0.09)), transparent 45%),
+    linear-gradient(155deg, rgba(23, 45, 78, 0.72), rgba(12, 26, 48, 0.62));
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 10px 30px -15px var(--navy-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, var(--lift), 0);
+  transition:
+    --spot 0.4s ease,
+    transform var(--tilt-speed) var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
+    border-color 0.4s;
+}
+
+/* Las tarjetas que también son .reveal combinan ambas transiciones */
+.js .reveal:is(.stack-card, .cert-card) {
+  transition:
+    opacity 0.6s var(--ease) var(--reveal-delay, 0s),
+    translate 0.6s var(--ease) var(--reveal-delay, 0s),
+    --spot 0.4s ease,
+    transform var(--tilt-speed) var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
+    border-color 0.4s;
+}
+
+/* Mientras el cursor está encima, el tilt responde casi al instante */
+.is-tilting {
+  --tilt-speed: 0.12s;
+}
+
+/* Borde degradado con brillo que sigue al cursor */
+.project-card__inner::after,
+.stack-card::after,
+.cert-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background:
+    radial-gradient(18rem circle at var(--mouse-x) var(--mouse-y), rgba(100, 255, 218, calc(var(--spot) * 0.85)), transparent 55%),
+    linear-gradient(140deg, rgba(100, 255, 218, 0.22), rgba(122, 162, 247, 0.06) 35%, transparent 60%, rgba(100, 255, 218, 0.12));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.project-card__inner:hover,
+.project-card__inner:focus-within,
+.stack-card:hover,
+.cert-card:hover {
+  --spot: 1;
+  --lift: -6px;
+  box-shadow: 0 24px 40px -18px var(--navy-shadow), 0 0 0 1px rgba(100, 255, 218, 0.06);
+}
+
+.project-card__inner {
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--navy-800);
-  box-shadow: 0 10px 30px -15px var(--navy-shadow);
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
-.project-card__inner:hover,
-.project-card__inner:focus-within {
-  transform: translateY(-5px);
-  border-color: var(--navy-600);
-  box-shadow: 0 20px 30px -15px var(--navy-shadow);
-}
-
-/* Tarjeta destacada (OpenStack) */
+/* Tarjeta destacada (OpenStack): tinte menta adicional */
 .project-card--featured .project-card__inner {
   border-color: rgba(100, 255, 218, 0.25);
   background:
-    linear-gradient(135deg, rgba(100, 255, 218, 0.06), transparent 55%),
-    var(--navy-800);
+    radial-gradient(26rem circle at var(--mouse-x) var(--mouse-y), rgba(100, 255, 218, calc(var(--spot) * 0.1)), transparent 45%),
+    linear-gradient(135deg, rgba(100, 255, 218, 0.08), transparent 55%),
+    linear-gradient(155deg, rgba(23, 45, 78, 0.75), rgba(12, 26, 48, 0.65));
 }
 
 .project-card--featured .project-card__inner::before {
@@ -955,6 +1229,7 @@ main {
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+  box-shadow: 0 0 12px -4px rgba(100, 255, 218, 0.6);
 }
 
 .project-card__meta {
@@ -1020,15 +1295,6 @@ main {
 .stack-card {
   min-width: 0;
   padding: var(--space-5);
-  border: 1px solid var(--navy-600);
-  border-radius: var(--radius);
-  background: var(--navy-800);
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.stack-card:hover {
-  border-color: rgba(100, 255, 218, 0.4);
-  transform: translateY(-3px);
 }
 
 .stack-card__title {
@@ -1268,15 +1534,9 @@ select.field__input option {
 }
 
 .cert-card {
-  position: relative;
   min-width: 0;
   padding: var(--space-5);
   padding-left: calc(var(--space-5) + 4px);
-  border: 1px solid var(--navy-600);
-  border-radius: var(--radius);
-  background: var(--navy-800);
-  overflow: hidden;
-  transition: transform var(--transition), border-color var(--transition);
 }
 
 .cert-card::before {
@@ -1284,12 +1544,9 @@ select.field__input option {
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
+  border-radius: var(--radius) 0 0 var(--radius);
   background: var(--accent);
-}
-
-.cert-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(100, 255, 218, 0.35);
+  box-shadow: 0 0 12px rgba(100, 255, 218, 0.5);
 }
 
 .cert-card__issuer {
@@ -1320,20 +1577,39 @@ select.field__input option {
   word-break: break-all;            /* los UUID largos no desbordan en móvil */
 }
 
-/* Línea de tiempo vertical */
+/* Línea de tiempo vertical con progreso ligado al scroll.
+   Sin JS: línea completa y todos los hitos activos. Con JS (.js): main.js
+   actualiza --timeline-progress y marca .is-active en los hitos ya recorridos. */
 .timeline {
+  --timeline-progress: 1;
   position: relative;
   padding-left: var(--space-5);
 }
 
-.timeline::before {
+.js .timeline {
+  --timeline-progress: 0;
+}
+
+.timeline::before,
+.timeline::after {
   content: "";
   position: absolute;
   top: 0.4rem;
   bottom: 0.4rem;
   left: 0.3rem;
   width: 2px;
-  background: linear-gradient(to bottom, var(--accent), var(--navy-600) 30%);
+  border-radius: 2px;
+}
+
+.timeline::before {
+  background: var(--navy-600);
+}
+
+.timeline::after {
+  background: linear-gradient(to bottom, var(--accent), #7aa2f7);
+  box-shadow: 0 0 10px rgba(100, 255, 218, 0.45);
+  transform: scaleY(var(--timeline-progress));
+  transform-origin: top;
 }
 
 .timeline__item {
@@ -1348,6 +1624,7 @@ select.field__input option {
 .timeline__item::before {
   content: "";
   position: absolute;
+  z-index: 1;
   top: 0.35rem;
   left: calc(-1 * var(--space-5) + 0.3rem - 5px);
   width: 12px;
@@ -1355,12 +1632,30 @@ select.field__input option {
   border: 2px solid var(--accent);
   border-radius: 50%;
   background: var(--navy-900);
-  transition: background-color var(--transition), box-shadow var(--transition);
+  transition:
+    background-color 0.4s,
+    border-color 0.4s,
+    box-shadow 0.4s,
+    transform 0.4s var(--ease-out);
 }
 
+.js .timeline__item:not(.is-active)::before {
+  border-color: var(--navy-600);
+  transform: scale(0.8);
+}
+
+.timeline__item.is-active::before,
 .timeline__item:hover::before {
   background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-tint);
+  box-shadow: 0 0 0 4px var(--accent-tint), 0 0 14px rgba(100, 255, 218, 0.6);
+}
+
+.timeline__title {
+  transition: color 0.4s;
+}
+
+.js .timeline__item:not(.is-active) .timeline__title {
+  color: var(--slate-300);
 }
 
 .timeline__date {
@@ -1810,17 +2105,19 @@ select.field__input option {
    17. ANIMACIONES DE APARICIÓN (.reveal)
    Sin JS: todo visible. main.js añade la clase .js a <html> para activar el
    estado inicial oculto y luego .is-visible con IntersectionObserver.
+   Se anima "translate" (no "transform") para dejar libre el tilt 3D.
    ========================================================================== */
 .js .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-  transition-delay: var(--reveal-delay, 0s);
+  translate: 0 24px;                /* propiedad independiente: no choca con "transform" (tilt) */
+  transition:
+    opacity 0.6s var(--ease) var(--reveal-delay, 0s),
+    translate 0.6s var(--ease) var(--reveal-delay, 0s);
 }
 
 .js .reveal.is-visible {
   opacity: 1;
-  transform: none;
+  translate: none;
 }
 
 /* ==========================================================================
@@ -2070,6 +2367,18 @@ select.field__input option {
 
   .js .reveal {
     opacity: 1;
-    transform: none;
+    translate: none;
+  }
+
+  /* Sin inclinación ni elevación; el spotlight (no es movimiento) se conserva */
+  .project-card__inner,
+  .stack-card,
+  .cert-card {
+    --lift: 0px !important;
+    transform: none !important;
+  }
+
+  .btn--primary::after {
+    display: none;
   }
 }

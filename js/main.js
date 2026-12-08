@@ -11,7 +11,10 @@
    05. Modal técnico <dialog>
    06. Calculadora de subneteo IPv4 / CIDR
    07. Formulario de contacto
-   08. Arranque
+   08. Fondo de topología de red (canvas del Hero)
+   09. Barra de progreso de lectura y línea de tiempo progresiva
+   10. Tarjetas: spotlight, tilt 3D y badges en cascada
+   11. Arranque
    ========================================================================== */
 
 'use strict';
@@ -27,6 +30,9 @@ const desktopQuery = window.matchMedia('(min-width: 64em)');
 
 /** Fuerza un reflow para reiniciar transiciones/animaciones CSS. */
 const reflow = (el) => void el.offsetWidth;
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const random = (min, max) => min + Math.random() * (max - min);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** Datos reales del CV: una sola fuente para la terminal y otros módulos. */
 const PROFILE = {
@@ -478,8 +484,107 @@ function initTerminal() {
     print('Nota: el navegador no puede enviar ICMP; se mide el tiempo de ida y vuelta HTTPS.', 'muted');
   }
 
+  /* ---------- Secuencia de arranque (boot) ---------- */
+  // Mensajes basados en los proyectos y certificaciones reales del CV.
+  const BOOT_SEQUENCE = [
+    { text: 'Iniciando FernandoOS 9.0 (ISC · Redes)…' },
+    { text: 'eth0: enlace activo 1000 Mb/s', status: true },
+    { text: 'Cisco IOS: VLANs, VLSM y SSH', status: true },
+    { text: 'OSPF/OSPFv3: vecinos FULL', status: true },
+    { text: 'OpenStack: controlador + cómputo', status: true },
+    { text: 'Asterisk: 2 softphones Zoiper', status: true },
+    { text: 'NetAcad: CCNA-ITN · Linux', status: true }
+  ];
+
+  let bootState = 'idle';           // idle → running → done
+  let skipBoot = false;
+  let bootPromise = Promise.resolve();
+
+  /** Crea una línea de arranque con marca de tiempo y espacio para el estado. */
+  const bootLine = (time, text) => {
+    const line = document.createElement('p');
+    line.className = 'terminal__line terminal__line--boot';
+    const left = document.createElement('span');
+    left.className = 'terminal__boot-text';
+    const stamp = document.createElement('span');
+    stamp.className = 'terminal__time';
+    stamp.textContent = `[${time.toFixed(3).padStart(8, ' ')}] `;
+    left.append(stamp, text);
+    const status = document.createElement('span');
+    status.className = 'terminal__status';
+    line.append(left, status);
+    output.append(line);
+    scrollToEnd();
+    return status;
+  };
+
+  async function boot() {
+    bootState = 'running';
+    const wait = (ms) => (skipBoot ? Promise.resolve() : sleep(ms));
+
+    // Se conservan las líneas de bienvenida del HTML para mostrarlas al final.
+    const [lastLogin, ...welcome] = [...output.children];
+    output.replaceChildren(...(lastLogin ? [lastLogin] : []));
+
+    // Durante el arranque no se anuncia cada línea al lector de pantalla.
+    output.setAttribute('aria-live', 'off');
+    terminal.setAttribute('aria-busy', 'true');
+    terminal.classList.add('is-booting');
+    input.disabled = true;
+
+    let clock = 0;
+    for (const step of BOOT_SEQUENCE) {
+      clock += random(0.06, 0.19);
+      const status = bootLine(clock, step.text);
+      if (step.status) {
+        status.classList.add('terminal__status--pending');
+        await wait(random(140, 320));
+        status.classList.replace('terminal__status--pending', 'terminal__status--ok');
+        status.textContent = '[ OK ]';
+      } else {
+        await wait(260);
+      }
+    }
+
+    await wait(180);
+    print('Sistema listo. Todos los servicios en línea.', 'success');
+    output.append(...welcome);
+    scrollToEnd();
+
+    output.setAttribute('aria-live', 'polite');
+    terminal.removeAttribute('aria-busy');
+    terminal.classList.remove('is-booting');
+    input.disabled = false;
+    bootState = 'done';
+  }
+
+  const startBoot = () => {
+    if (bootState !== 'idle') return;
+    skipBoot = prefersReducedMotion.matches;   // con movimiento reducido: arranque instantáneo
+    bootPromise = boot();
+  };
+
+  // El arranque comienza cuando la terminal entra en pantalla (en móvil está bajo el texto del Hero).
+  if ('IntersectionObserver' in window) {
+    const bootObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      bootObserver.disconnect();
+      startBoot();
+    }, { threshold: 0.35 });
+    bootObserver.observe(terminal);
+  } else {
+    startBoot();
+  }
+
   /** Ejecuta un comando bloqueando la entrada mientras termina (útil para ping). */
   async function run(raw, { keepFocus = true } = {}) {
+    // Si el visitante interactúa durante el arranque, se completa al instante.
+    if (bootState === 'running') {
+      skipBoot = true;
+      await bootPromise;
+    } else if (bootState === 'idle') {
+      bootState = 'done';          // ya interactuó: el arranque no borrará su salida después
+    }
     if (busy) return;
     busy = true;
     input.disabled = true;
@@ -529,7 +634,7 @@ function initTerminal() {
         print(`${PROMPT} ${input.value}`, 'command');
         print(matches.join('   '), 'muted');
       }
-    } else if (event.key.toLowerCase() === 'l' && event.ctrlKey) {
+    } else if (event.ctrlKey && event.key?.toLowerCase() === 'l') {
       event.preventDefault();
       output.replaceChildren();
     }
@@ -541,7 +646,9 @@ function initTerminal() {
   });
 
   // Clic en el cuerpo de la terminal enfoca el input (sin romper la selección de texto).
+  // Durante el arranque, un clic lo completa al instante.
   body.addEventListener('click', (event) => {
+    if (bootState === 'running') { skipBoot = true; return; }
     if (event.target.closest('a')) return;
     if (window.getSelection()?.toString()) return;
     input.focus({ preventScroll: true });
@@ -958,7 +1065,398 @@ function initContactForm() {
 }
 
 /* ==========================================================================
-   08. ARRANQUE
+   08. FONDO DE TOPOLOGÍA DE RED (CANVAS 2D DEL HERO)
+   Nodos que derivan lentamente, enlaces por proximidad y "paquetes" que viajan
+   salto a salto entre nodos. El cursor aparta los nodos y crea enlaces temporales.
+   Rendimiento: se pausa fuera de pantalla o con la pestaña oculta, limita el DPR
+   a 2 y ajusta la cantidad de nodos al área. Con prefers-reduced-motion o
+   ahorro de datos se dibuja un único cuadro estático.
+   ========================================================================== */
+function initNetworkCanvas() {
+  const hero = $('.hero');
+  if (!hero) return;
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+
+  canvas.className = 'hero__canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.prepend(canvas);
+
+  const RGB = { link: '143, 155, 189', node: '204, 214, 246', accent: '100, 255, 218', blue: '122, 162, 247' };
+  const POINTER_RADIUS = 150;
+  const MAX_PACKETS = 14;
+
+  const pointer = { x: 0, y: 0, active: false };
+  let width = 0;
+  let height = 0;
+  let linkDistance = 140;
+  let nodes = [];
+  let packets = [];
+  let frameId = 0;
+  let lastTime = 0;
+  let spawnIn = 0;
+  let inView = true;
+
+  const isStatic = () => prefersReducedMotion.matches || navigator.connection?.saveData === true;
+  const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+
+  const createNode = () => ({
+    x: random(0, width),
+    y: random(0, height),
+    vx: random(-0.18, 0.18),
+    vy: random(-0.18, 0.18),
+    hub: Math.random() < 0.14,     // ~14 % son "routers" (más visibles)
+    pulse: 0
+  });
+
+  const neighborsOf = (node, exclude) => {
+    const max = linkDistance * linkDistance;
+    return nodes.filter((n) => n !== node && n !== exclude && dist2(n, node) < max);
+  };
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Reescala posiciones existentes para no "saltar" al cambiar de tamaño.
+    if (width && height) {
+      nodes.forEach((n) => { n.x *= rect.width / width; n.y *= rect.height / height; });
+    }
+    width = rect.width;
+    height = rect.height;
+    linkDistance = clamp(width / 8, 110, 170);
+
+    const target = Math.round(clamp((width * height) / 15000, 16, 70));
+    while (nodes.length < target) nodes.push(createNode());
+    if (nodes.length > target) { nodes.length = target; packets = []; }
+
+    if (!frameId) draw();
+  }
+
+  function spawnPacket() {
+    if (packets.length >= MAX_PACKETS || !nodes.length) return;
+    const from = pick(nodes);
+    const options = neighborsOf(from);
+    if (!options.length) return;
+    packets.push({
+      from,
+      to: pick(options),
+      t: 0,
+      speed: random(0.008, 0.016),
+      hops: Math.floor(random(1, 4)),          // ruta de 1 a 3 saltos extra
+      rgb: Math.random() < 0.75 ? RGB.accent : RGB.blue
+    });
+  }
+
+  function update(dt) {
+    for (const n of nodes) {
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+      if (n.x < 0 || n.x > width) { n.vx *= -1; n.x = clamp(n.x, 0, width); }
+      if (n.y < 0 || n.y > height) { n.vy *= -1; n.y = clamp(n.y, 0, height); }
+
+      // El cursor aparta suavemente los nodos cercanos.
+      if (pointer.active) {
+        const dx = n.x - pointer.x;
+        const dy = n.y - pointer.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.1 && d < POINTER_RADIUS) {
+          const force = (1 - d / POINTER_RADIUS) * 0.9 * dt;
+          n.x += (dx / d) * force;
+          n.y += (dy / d) * force;
+        }
+      }
+      n.pulse = Math.max(0, n.pulse - 0.025 * dt);
+    }
+
+    spawnIn -= dt * 16.67;
+    if (spawnIn <= 0) {
+      spawnPacket();
+      spawnIn = random(220, 520);
+    }
+
+    const maxLink = (linkDistance * 1.2) ** 2;
+    packets = packets.filter((p) => {
+      if (dist2(p.from, p.to) > maxLink) return false;         // el enlace "se cayó"
+      p.t += p.speed * dt;
+      if (p.t < 1) return true;
+
+      p.to.pulse = 1;                                          // el nodo destino "recibe" el paquete
+      if (p.hops > 0) {
+        const next = neighborsOf(p.to, p.from);
+        if (next.length) {
+          p.from = p.to;
+          p.to = pick(next);
+          p.t = 0;
+          p.hops -= 1;
+          return true;
+        }
+      }
+      return false;
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const max = linkDistance * linkDistance;
+    ctx.lineWidth = 1;
+
+    // Enlaces entre nodos cercanos (opacidad según distancia)
+    for (let i = 0; i < nodes.length; i += 1) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        const b = nodes[j];
+        const d2 = dist2(a, b);
+        if (d2 >= max) continue;
+        const alpha = (1 - Math.sqrt(d2) / linkDistance) * 0.3;
+        ctx.strokeStyle = `rgba(${RGB.link}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+
+    // Enlaces temporales hacia el cursor
+    if (pointer.active) {
+      for (const n of nodes) {
+        const d = Math.sqrt(dist2(n, pointer));
+        if (d >= POINTER_RADIUS + 20) continue;
+        ctx.strokeStyle = `rgba(${RGB.accent}, ${((1 - d / (POINTER_RADIUS + 20)) * 0.45).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(pointer.x, pointer.y);
+        ctx.lineTo(n.x, n.y);
+        ctx.stroke();
+      }
+    }
+
+    // Paquetes en tránsito (halo + núcleo; sin shadowBlur, que es costoso)
+    for (const p of packets) {
+      const x = p.from.x + (p.to.x - p.from.x) * p.t;
+      const y = p.from.y + (p.to.y - p.from.y) * p.t;
+      ctx.fillStyle = `rgba(${p.rgb}, 0.16)`;
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(${p.rgb}, 0.95)`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Nodos: routers con anillo; pulso expansivo al recibir un paquete
+    for (const n of nodes) {
+      if (n.pulse > 0) {
+        ctx.strokeStyle = `rgba(${RGB.accent}, ${(n.pulse * 0.45).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 4 + (1 - n.pulse) * 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (n.hub) {
+        ctx.fillStyle = `rgba(${RGB.accent}, 0.75)`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${RGB.accent}, ${(0.22 + n.pulse * 0.4).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `rgba(${RGB.node}, ${(0.42 + n.pulse * 0.5).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function loop(time) {
+    // dt normalizado a 60 fps; se limita para evitar saltos tras pausas.
+    const dt = lastTime ? Math.min(3, (time - lastTime) / 16.67) : 1;
+    lastTime = time;
+    update(dt);
+    draw();
+    frameId = requestAnimationFrame(loop);
+  }
+
+  const start = () => {
+    if (frameId || isStatic() || !inView || document.hidden) return;
+    lastTime = 0;
+    frameId = requestAnimationFrame(loop);
+  };
+
+  const stop = () => {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  };
+
+  // Interacción con el cursor (solo ratón/lápiz; en táctil no aporta y gasta batería).
+  hero.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+    pointer.active = true;
+  });
+  hero.addEventListener('pointerleave', () => { pointer.active = false; });
+
+  // Pausa cuando el Hero no se ve o la pestaña está oculta.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) start(); else stop();
+    }).observe(hero);
+  }
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+  prefersReducedMotion.addEventListener('change', () => {
+    if (isStatic()) { stop(); packets = []; draw(); } else { start(); }
+  });
+
+  // Redimensionado eficiente: un solo recálculo por cuadro.
+  let resizeFrame = 0;
+  const scheduleResize = () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(resize);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(canvas);
+  else window.addEventListener('resize', scheduleResize);
+
+  resize();
+  requestAnimationFrame(() => canvas.classList.add('is-ready'));   // aparición con fade
+  start();
+}
+
+/* ==========================================================================
+   09. BARRA DE PROGRESO DE LECTURA Y LÍNEA DE TIEMPO PROGRESIVA
+   Un solo listener de scroll, limitado a un cálculo por cuadro (rAF).
+   ========================================================================== */
+function initScrollEffects() {
+  const header = $('.site-header');
+  let bar = null;
+
+  if (header) {
+    const track = document.createElement('div');
+    track.className = 'scroll-progress';
+    track.setAttribute('aria-hidden', 'true');
+    bar = document.createElement('span');
+    bar.className = 'scroll-progress__bar';
+    track.append(bar);
+    header.append(track);
+  }
+
+  const timeline = $('.timeline');
+  const items = timeline ? $$('.timeline__item', timeline) : [];
+  let ticking = false;
+
+  const update = () => {
+    ticking = false;
+    const viewport = window.innerHeight;
+
+    if (bar) {
+      const max = document.documentElement.scrollHeight - viewport;
+      const progress = max > 0 ? clamp(window.scrollY / max) : 0;
+      bar.style.setProperty('--scroll-progress', progress.toFixed(4));
+    }
+
+    if (timeline) {
+      // La línea se "llena" hasta el 60 % de la altura de la ventana.
+      const anchor = viewport * 0.6;
+      const rect = timeline.getBoundingClientRect();
+      const progress = clamp((anchor - rect.top) / rect.height);
+      timeline.style.setProperty('--timeline-progress', progress.toFixed(4));
+      items.forEach((item) => {
+        item.classList.toggle('is-active', item.getBoundingClientRect().top + 10 <= anchor);
+      });
+    }
+  };
+
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  update();
+}
+
+/* ==========================================================================
+   10. TARJETAS: SPOTLIGHT, TILT 3D Y BADGES EN CASCADA
+   ========================================================================== */
+function initCardEffects() {
+  // Índice de cada badge para el encendido escalonado (transition-delay en CSS).
+  $$('.tech-list').forEach((list) => {
+    [...list.children].forEach((li, i) => li.style.setProperty('--i', String(Math.min(i, 10))));
+  });
+
+  // Spotlight y tilt solo con ratón real (en táctil no hay "hover").
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (!finePointer.matches) return;
+
+  const MAX_TILT = 6;   // grados: sutil a propósito
+  const cards = $$('.project-card__inner, .stack-card, .cert-card');
+
+  cards.forEach((card) => {
+    const canTilt = !card.classList.contains('cert-card');   // certificados: solo spotlight
+    let rect = null;
+    let scrollAtEnter = 0;
+    let frame = 0;
+    let lastEvent = null;
+
+    const apply = () => {
+      frame = 0;
+      if (!rect || !lastEvent) return;
+      // Se usa el rectángulo medido al entrar (sin inclinación) para evitar vibraciones.
+      const top = rect.top - (window.scrollY - scrollAtEnter);
+      const x = lastEvent.clientX - rect.left;
+      const y = lastEvent.clientY - top;
+      card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+      card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+
+      if (canTilt && !prefersReducedMotion.matches) {
+        const px = clamp(x / rect.width) - 0.5;
+        const py = clamp(y / rect.height) - 0.5;
+        card.style.setProperty('--tilt-x', `${(-py * MAX_TILT).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-y', `${(px * MAX_TILT).toFixed(2)}deg`);
+      }
+    };
+
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      rect = card.getBoundingClientRect();
+      scrollAtEnter = window.scrollY;
+      card.classList.add('is-tilting');
+    });
+
+    card.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      if (!rect) { rect = card.getBoundingClientRect(); scrollAtEnter = window.scrollY; card.classList.add('is-tilting'); }
+      lastEvent = event;
+      if (!frame) frame = requestAnimationFrame(apply);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      rect = null;
+      card.classList.remove('is-tilting');      // vuelve a la posición con transición suave
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
+  });
+}
+
+/* ==========================================================================
+   11. ARRANQUE
    ========================================================================== */
 function initYear() {
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
@@ -974,6 +1472,9 @@ function init() {
   initModals();
   initSubnetCalculator();
   initContactForm();
+  initNetworkCanvas();
+  initScrollEffects();
+  initCardEffects();
   initYear();
 }
 
