@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fernando Enrique Gómez Rodríguez | Redes, Infraestructura y Ciberseguridad</title>
+  <meta name="description" content="Portafolio de Fernando Enrique Gómez Rodríguez, estudiante de 9.º semestre de Ingeniería en Sistemas Computacionales con especialidad en Redes (ITESI). Proyectos de OpenStack, Cisco IOS, VoIP y más.">
+  <meta name="author" content="Fernando Enrique Gómez Rodríguez">
+  <meta name="theme-color" content="#0b1120">
+
+  <!-- Open Graph (vista previa al compartir el enlace) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fernando Gómez | Redes, Infraestructura y Ciberseguridad">
+  <meta property="og:description" content="Estudiante de ISC (especialidad en Redes) en el ITESI. Cisco Networking Academy: CCNA ITN y Fundamentos de Linux.">
+  <meta property="og:locale" content="es_MX">
+
+  <!-- Favicon en SVG inline: sin archivos ni dependencias externas -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1120'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' fill='%2364ffda'%3E&gt;_%3C/text%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+
+<body>
+  <!-- Enlace de salto para navegación por teclado / lectores de pantalla -->
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <!-- ===================== ENCABEZADO Y NAVEGACIÓN ===================== -->
+  <header class="site-header" id="top">
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav__logo" href="#inicio" aria-label="Fernando Gómez, ir al inicio">
+        <span class="nav__logo-bracket" aria-hidden="true">&lt;</span>FG<span class="nav__logo-bracket" aria-hidden="true">/&gt;</span>
+      </a>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Abrir menú</span>
+      </button>
+
+      <ul class="nav__menu" id="nav-menu" data-nav-menu>
+        <li><a class="nav__link" href="#inicio" data-nav-link><span class="nav__num" aria-hidden="true">00.</span> Inicio</a></li>
+        <li><a class="nav__link" href="#proyectos" data-nav-link><span class="nav__num" aria-hidden="true">01.</span> Proyectos</a></li>
+        <li><a class="nav__link" href="#stack" data-nav-link><span class="nav__num" aria-hidden="true">02.</span> Stack</a></li>
+        <li><a class="nav__link" href="#trayectoria" data-nav-link><span class="nav__num" aria-hidden="true">03.</span> Trayectoria</a></li>
+        <li><a class="nav__link" href="#contacto" data-nav-link><span class="nav__num" aria-hidden="true">04.</span> Contacto</a></li>
+        <li>
+          <a class="btn btn--outline btn--sm" href="docs/01_CV_Harvard_Gomez_Rodriguez_Fernando_Enrique.pdf" target="_blank" rel="noopener" download>
+            Descargar CV
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===================== 00. HERO + TERMINAL CLI ===================== -->
+    <section class="section hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__intro reveal">
+          <p class="hero__eyebrow">Hola, mi nombre es</p>
+          <h1 class="hero__title" id="hero-title">Fernando Enrique Gómez Rodríguez.</h1>
+          <p class="hero__subtitle">Configuro redes, despliego infraestructura y aprendo a defenderla.</p>
+          <p class="hero__text">
+            Estudiante de <strong>9.º semestre de Ingeniería en Sistemas Computacionales</strong> con especialidad en
+            <strong>Redes</strong> en el <abbr title="Instituto Tecnológico Superior de Irapuato">ITESI</abbr>.
+            Trabajo con topologías LAN/WAN en Cisco IOS (OSPF, EIGRP, VLSM, VLANs, IPv6 y SSH), desplegué una nube
+            privada OpenStack de dos nodos sobre Ubuntu Server y practico ciberseguridad en TryHackMe.
+          </p>
+          <p class="hero__status">
+            <span class="status-dot" aria-hidden="true"></span>
+            Buscando residencias profesionales (junio–diciembre 2027) o un puesto junior en soporte de infraestructura y redes.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#proyectos">Ver proyectos</a>
+            <a class="btn btn--outline" href="https://github.com/Fernandogr16" target="_blank" rel="noopener noreferrer">
+              GitHub <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Terminal interactiva estilo Linux / Cisco IOS -->
+        <div class="terminal reveal" data-terminal>
+          <div class="terminal__bar">
+            <span class="terminal__dots" aria-hidden="true">
+              <span class="terminal__dot terminal__dot--red"></span>
+              <span class="terminal__dot terminal__dot--yellow"></span>
+              <span class="terminal__dot terminal__dot--green"></span>
+            </span>
+            <p class="terminal__title">fernando@itesi: ~ — bash</p>
+          </div>
+
+          <div class="terminal__body" data-terminal-body>
+            <!-- Salida de comandos; aria-live anuncia los resultados a lectores de pantalla -->
+            <div class="terminal__output" data-terminal-output role="log" aria-live="polite" aria-label="Salida de la terminal">
+              <p class="terminal__line terminal__line--muted">Último inicio de sesión: ITESI-LAB tty1</p>
+              <p class="terminal__line">Bienvenido a la consola de Fernando. Escribe <kbd>help</kbd> para ver los comandos disponibles.</p>
+            </div>
+
+            <form class="terminal__form" data-terminal-form autocomplete="off">
+              <label class="terminal__prompt" for="terminal-input">
+                <span class="terminal__user">fernando@itesi</span>:<span class="terminal__path">~</span>$
+              </label>
+              <input class="terminal__input" id="terminal-input" name="command" type="text"
+                     spellcheck="false" autocapitalize="off" aria-describedby="terminal-hint" data-terminal-input>
+            </form>
+          </div>
+
+          <div class="terminal__quick" role="group" aria-label="Comandos rápidos">
+            <p class="terminal__hint" id="terminal-hint">Prueba con un clic:</p>
+            <button class="chip" type="button" data-command="help">help</button>
+            <button class="chip" type="button" data-command="whoami">whoami</button>
+            <button class="chip" type="button" data-command="show projects">show projects</button>
+            <button class="chip" type="button" data-command="show certs">show certs</button>
+            <button class="chip" type="button" data-command="ping github">ping github</button>
+            <button class="chip" type="button" data-command="clear">clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 01. CATÁLOGO DE PROYECTOS ===================== -->
+    <section class="section" id="proyectos" aria-labelledby="proyectos-title">
+      <header class="section__header reveal">
+        <h2 class="section__title" id="proyectos-title"><span class="section__num" aria-hidden="true">01.</span> Proyectos académicos</h2>
+        <p class="section__lead">Proyectos reales desarrollados en equipo durante la carrera. Filtra por área:</p>
+      </header>
+
+      <div class="filters reveal" role="group" aria-label="Filtrar proyectos por categoría">
+        <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
+        <button class="filter-btn" type="button" data-filter="redes" aria-pressed="false">Redes e Infraestructura</button>
+        <button class="filter-btn" type="button" data-filter="web-voip" aria-pressed="false">Desarrollo Web / VoIP</button>
+        <button class="filter-btn" type="button" data-filter="hardware-ia" aria-pressed="false">Hardware / IA</button>
+      </div>
+
+      <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+      <ul class="projects-grid" data-projects>
+        <!-- Proyecto 1: OpenStack (con modal técnico) -->
+        <li class="project-card project-card--featured reveal" data-category="redes">
+          <article class="project-card__inner" aria-labelledby="p-openstack-title">
+            <header class="project-card__header">
+              <p class="project-card__meta">
+                <span class="project-card__tag">Redes e Infraestructura</span>
+                <time datetime="2026-05">Mayo – Junio 2026</time>
+              </p>
+              <h3 class="project-card__title" id="p-openstack-title">Nube Privada con OpenStack</h3>
+              <p class="project-card__role">Responsable de Nodo Controlador · Redes Convergentes</p>
+            </header>
+            <p class="project-card__desc">
+              Despliegue en equipo de 5 integrantes de una nube privada de 2 nodos (controlador y cómputo) sobre
+              Ubuntu Server y VirtualBox, con 3 instancias en funcionamiento administradas desde Horizon.
+            </p>
+            <ul class="tech-list" aria-label="Tecnologías">
+              <li>OpenStack</li><li>Ubuntu Server</li><li>VirtualBox</li><li>Horizon</li>
+            </ul>
+            <footer class="project-card__footer">
+              <button class="btn btn--primary btn--sm" type="button" data-modal-open="modal-openstack" aria-haspopup="dialog">
+                Ver detalle técnico
+              </button>
+            </footer>
+          </article>
+        </li>
+
+        <!-- Proyecto 2: Topologías LAN/WAN -->
+        <li class="project-card reveal" data-category="redes">
+          <article class="project-card__inner" aria-labelledby="p-topologias-title">
+            <header class="project-card__header">
+              <p class="project-card__meta">
+                <span class="project-card__tag">Redes e Infraestructura</span>
+                <time datetime="2026">2026</time>
+              </p>
+              <h3 class="project-card__title" id="p-topologias-title">Topologías de Red LAN/WAN y Seguridad</h3>
+              <p class="project-card__role">Configuración y Seguridad · Conmutación y Enrutamiento</p>
+            </header>
+            <p class="project-card__desc">
+              Topologías de hasta 3 redes LAN y 2 WAN con enrutamiento OSPF/OSPFv3 y EIGRP, subneteo VLSM, VLANs e IPv6.
+              Routers y switches asegurados con acceso SSH, contraseñas cifradas y banners de advertencia.
+            </p>
+            <ul class="tech-list" aria-label="Tecnologías">
+              <li>Cisco Packet Tracer</li><li>Cisco IOS</li><li>OSPF/OSPFv3</li><li>EIGRP</li><li>VLSM</li><li>IPv6</li><li>SSH</li>
+            </ul>
+          </article>
+        </li>
+
+        <!-- Proyecto 3: Videollamadas P2P + VoIP -->
+        <li class="project-card reveal" data-category="web-voip">
+          <article class="project-card__inner" aria-labelledby="p-voip-title">
+            <header class="project-card__header">
+              <p class="project-card__meta">
+                <span class="project-card__tag">Desarrollo Web / VoIP</span>
+                <time datetime="2026-02">Febrero – Marzo 2026</time>
+              </p>
+              <h3 class="project-card__title" id="p-voip-title">Plataforma de Videollamadas P2P y Servidor VoIP</h3>
+              <p class="project-card__role">Desarrollador Web y Pruebas VoIP</p>
+            </header>
+            <p class="project-card__desc">
+              Interfaz web de videollamada y chat en red local, probada entre 2 equipos, y validación de un servidor
+              VoIP con Asterisk registrando 2 softphones Zoiper.
+            </p>
+            <ul class="tech-list" aria-label="Tecnologías">
+              <li>Node.js</li><li>Socket.io</li><li>WebRTC</li><li>Asterisk</li><li>Zoiper</li>
+            </ul>
+          </article>
+        </li>
+
+        <!-- Proyecto 4: Brazo robótico -->
+        <li class="project-card reveal" data-category="hardware-ia">
+          <article class="project-card__inner" aria-labelledby="p-brazo-title">
+            <header class="project-card__header">
+              <p class="project-card__meta">
+                <span class="project-card__tag">Hardware / IA</span>
+                <time datetime="2025-10">Octubre – Diciembre 2025</time>
+              </p>
+              <h3 class="project-card__title" id="p-brazo-title">Brazo Robótico Controlado por Gestos</h3>
+              <p class="project-card__role">Coordinador de Equipo y Electrónica · Inteligencia Artificial</p>
+            </header>
+            <p class="project-card__desc">
+              Coordinación de un equipo de 3 integrantes; diseño e integración de circuitos con Arduino y
+              servomotores hasta lograr la operación del brazo controlada por gestos frente a cámara.
+            </p>
+            <ul class="tech-list" aria-label="Tecnologías">
+              <li>Arduino Uno</li><li>Servomotores</li><li>Visión por cámara</li>
+            </ul>
+          </article>
+        </li>
+      </ul>
+
+      <p class="projects__more reveal">
+        Más código y avances en
+        <a href="https://github.com/Fernandogr16" target="_blank" rel="noopener noreferrer">github.com/Fernandogr16</a>.
+      </p>
+    </section>
+
+    <!-- ===================== 02. STACK + CALCULADORA DE SUBNETEO ===================== -->
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <header class="section__header reveal">
+        <h2 class="section__title" id="stack-title"><span class="section__num" aria-hidden="true">02.</span> Stack tecnológico</h2>
+        <p class="section__lead">Herramientas que he usado en proyectos y laboratorios, agrupadas por área.</p>
+      </header>
+
+      <div class="stack-grid">
+        <article class="stack-card reveal" aria-labelledby="stack-redes">
+          <h3 class="stack-card__title" id="stack-redes">Redes</h3>
+          <ul class="tech-list">
+            <li>Cisco IOS (Packet Tracer)</li><li>OSPF</li><li>OSPFv3</li><li>EIGRP</li><li>VLANs</li>
+            <li>Subneteo IPv4 / VLSM</li><li>IPv6</li><li>SSH</li><li>Aseguramiento de dispositivos</li>
+          </ul>
+        </article>
+
+        <article class="stack-card reveal" aria-labelledby="stack-sistemas">
+          <h3 class="stack-card__title" id="stack-sistemas">Sistemas y Virtualización</h3>
+          <ul class="tech-list">
+            <li>Ubuntu Server</li><li>Linux (administración básica)</li><li>OpenStack</li><li>VirtualBox</li>
+          </ul>
+        </article>
+
+        <article class="stack-card reveal" aria-labelledby="stack-voip">
+          <h3 class="stack-card__title" id="stack-voip">Telefonía IP y Hardware</h3>
+          <ul class="tech-list">
+            <li>Asterisk</li><li>Zoiper</li><li>Arduino</li>
+          </ul>
+        </article>
+
+        <article class="stack-card reveal" aria-labelledby="stack-dev">
+          <h3 class="stack-card__title" id="stack-dev">Programación y Bases de Datos</h3>
+          <ul class="tech-list">
+            <li>Python</li><li>C#</li><li>JavaScript</li><li>Node.js</li><li>HTML</li><li>CSS</li><li>SQL</li><li>SQL Server</li>
+          </ul>
+        </article>
+
+        <article class="stack-card reveal" aria-labelledby="stack-tools">
+          <h3 class="stack-card__title" id="stack-tools">Herramientas e Idiomas</h3>
+          <ul class="tech-list">
+            <li>Git</li><li>GitHub</li><li>Visual Studio Code</li><li>TryHackMe</li>
+            <li>Español (nativo)</li><li>Inglés (básico)</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Widget: Calculadora de Subneteo IPv4 (CIDR) -->
+      <article class="subnet-calc reveal" aria-labelledby="calc-title">
+        <header class="subnet-calc__header">
+          <h3 class="subnet-calc__title" id="calc-title">
+            <span class="subnet-calc__icon" aria-hidden="true">⌁</span> Calculadora de Subneteo IPv4
+          </h3>
+          <p class="subnet-calc__lead">Ingresa una dirección en notación CIDR y obtén la información de la subred al instante.</p>
+        </header>
+
+        <form class="subnet-calc__form" data-subnet-form novalidate>
+          <div class="field">
+            <label class="field__label" for="cidr-input">Dirección IP / prefijo</label>
+            <input class="field__input field__input--mono" id="cidr-input" name="cidr" type="text"
+                   inputmode="decimal" placeholder="192.168.10.0/26" value="192.168.10.0/26"
+                   autocomplete="off" spellcheck="false" required
+                   aria-describedby="cidr-help cidr-error" data-subnet-input>
+            <p class="field__help" id="cidr-help">Formato: A.B.C.D/n, con prefijo entre /0 y /32.</p>
+            <p class="field__error" id="cidr-error" role="alert" data-subnet-error></p>
+          </div>
+          <div class="subnet-calc__presets" role="group" aria-label="Ejemplos rápidos">
+            <button class="chip" type="button" data-cidr-preset="192.168.1.0/24">/24</button>
+            <button class="chip" type="button" data-cidr-preset="172.16.40.0/27">/27</button>
+            <button class="chip" type="button" data-cidr-preset="10.0.0.1/30">/30</button>
+            <button class="chip" type="button" data-cidr-preset="10.10.0.0/16">/16</button>
+          </div>
+          <button class="btn btn--primary" type="submit">Calcular</button>
+        </form>
+
+        <output class="subnet-calc__result" for="cidr-input" aria-live="polite" data-subnet-result>
+          <dl class="result-grid">
+            <div class="result-grid__item"><dt>Dirección de red</dt><dd data-result="network">—</dd></div>
+            <div class="result-grid__item"><dt>Máscara de subred</dt><dd data-result="mask">—</dd></div>
+            <div class="result-grid__item"><dt>Wildcard</dt><dd data-result="wildcard">—</dd></div>
+            <div class="result-grid__item"><dt>Broadcast</dt><dd data-result="broadcast">—</dd></div>
+            <div class="result-grid__item"><dt>Primer host útil</dt><dd data-result="first">—</dd></div>
+            <div class="result-grid__item"><dt>Último host útil</dt><dd data-result="last">—</dd></div>
+            <div class="result-grid__item"><dt>Hosts útiles</dt><dd data-result="hosts">—</dd></div>
+            <div class="result-grid__item"><dt>Clase / Tipo</dt><dd data-result="type">—</dd></div>
+            <div class="result-grid__item result-grid__item--wide"><dt>Máscara en binario</dt><dd data-result="binary">—</dd></div>
+          </dl>
+        </output>
+      </article>
+    </section>
+
+    <!-- ===================== 03. TRAYECTORIA Y CERTIFICACIONES ===================== -->
+    <section class="section" id="trayectoria" aria-labelledby="trayectoria-title">
+      <header class="section__header reveal">
+        <h2 class="section__title" id="trayectoria-title"><span class="section__num" aria-hidden="true">03.</span> Trayectoria y certificaciones</h2>
+      </header>
+
+      <div class="trajectory">
+        <!-- Certificaciones -->
+        <div class="certs">
+          <h3 class="subsection-title reveal">Certificaciones — Cisco Networking Academy</h3>
+          <ul class="certs__list">
+            <li class="cert-card reveal">
+              <article aria-labelledby="cert-ccna">
+                <p class="cert-card__issuer">Cisco Networking Academy · ITESI</p>
+                <h4 class="cert-card__title" id="cert-ccna">CCNA: Introducción a las Redes</h4>
+                <p class="cert-card__date">Finalizado el <time datetime="2026-06-03">03 jun 2026</time></p>
+                <p class="cert-card__id"><span>Cert ID:</span> <code>bf409b7d-6d11-4a16-9cd4-641014193fac</code></p>
+              </article>
+            </li>
+            <li class="cert-card reveal">
+              <article aria-labelledby="cert-linux">
+                <p class="cert-card__issuer">Cisco Networking Academy · ITESI</p>
+                <h4 class="cert-card__title" id="cert-linux">Fundamentos de Linux (Linux Essentials)</h4>
+                <p class="cert-card__date">Finalizado el <time datetime="2026-07-08">08 jul 2026</time></p>
+                <p class="cert-card__id"><span>Cert ID:</span> <code>091f8ad3-2239-4cbc-8b81-3e33b3c931e7</code></p>
+              </article>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Línea de tiempo -->
+        <div class="timeline-wrap">
+          <h3 class="subsection-title reveal">Formación y experiencia</h3>
+          <ol class="timeline">
+            <li class="timeline__item reveal">
+              <p class="timeline__date"><time datetime="2022">2022</time> – <time datetime="2027-12">Dic 2027</time> <span class="timeline__note">(egreso esperado)</span></p>
+              <h4 class="timeline__title">Ingeniería en Sistemas Computacionales, especialidad en Redes</h4>
+              <p class="timeline__place">Instituto Tecnológico Superior de Irapuato (ITESI) · Irapuato, Gto.</p>
+              <p class="timeline__desc">Materias relevantes: Conmutación y Enrutamiento, Redes Convergentes, Inteligencia Artificial, Programación Lógica y Funcional.</p>
+            </li>
+            <li class="timeline__item reveal">
+              <p class="timeline__date"><time datetime="2026-07">Jul 2026</time> – Presente</p>
+              <h4 class="timeline__title">Laboratorios de ciberseguridad en TryHackMe</h4>
+              <p class="timeline__place">Autoaprendizaje</p>
+              <p class="timeline__desc">Práctica de seguridad ofensiva y defensiva.</p>
+            </li>
+            <li class="timeline__item reveal">
+              <p class="timeline__date"><time datetime="2026-07">Jul 2026</time> – Presente</p>
+              <h4 class="timeline__title">Ilustrador Freelance (Tradicional y Digital)</h4>
+              <p class="timeline__place">Trabajo independiente · Irapuato, Gto.</p>
+              <p class="timeline__desc">Atención a clientes por recomendación directa, negociando alcance, presupuesto y fechas de entrega con cumplimiento puntual.</p>
+            </li>
+            <li class="timeline__item reveal">
+              <p class="timeline__date"><time datetime="2024-09">Sep 2024</time> – <time datetime="2026-07">Jul 2026</time></p>
+              <h4 class="timeline__title">Prestador de Servicio Social</h4>
+              <p class="timeline__place">Coordinación de Ingeniería en Sistemas Computacionales, ITESI</p>
+              <p class="timeline__desc">Gestión de documentación administrativa, organización de expedientes académicos y recabado de firmas docentes.</p>
+            </li>
+            <li class="timeline__item reveal">
+              <p class="timeline__date">Liderazgo</p>
+              <h4 class="timeline__title">Apoyo académico entre pares</h4>
+              <p class="timeline__place">Conmutación y Enrutamiento · ITESI</p>
+              <p class="timeline__desc">Resolución de tablas VLSM y comandos Cisco IOS en pizarrón a solicitud docente.</p>
+            </li>
+            <li class="timeline__item reveal">
+              <p class="timeline__date"><time datetime="2019">2019</time> – <time datetime="2022">2022</time></p>
+              <h4 class="timeline__title">Bachillerato Técnico en Mecatrónica</h4>
+              <p class="timeline__place">CECYTE Guanajuato · Irapuato, Gto.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 04. CONTACTO ===================== -->
+    <section class="section contact" id="contacto" aria-labelledby="contacto-title">
+      <header class="section__header section__header--center reveal">
+        <h2 class="section__title" id="contacto-title"><span class="section__num" aria-hidden="true">04.</span> Contacto</h2>
+        <p class="section__lead">
+          ¿Tienes una vacante de residencias, un puesto junior en redes o infraestructura, o simplemente quieres hablar de redes?
+          Escríbeme.
+        </p>
+      </header>
+
+      <div class="contact__grid">
+        <form class="contact-form reveal" data-contact-form novalidate aria-describedby="form-note">
+          <div class="field">
+            <label class="field__label" for="contact-name">Nombre <span aria-hidden="true">*</span></label>
+            <input class="field__input" id="contact-name" name="name" type="text" autocomplete="name"
+                   required minlength="2" maxlength="80" aria-describedby="contact-name-error">
+            <p class="field__error" id="contact-name-error" data-error-for="name"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="contact-email">Correo electrónico <span aria-hidden="true">*</span></label>
+            <input class="field__input" id="contact-email" name="email" type="email" autocomplete="email"
+                   required maxlength="120" aria-describedby="contact-email-error">
+            <p class="field__error" id="contact-email-error" data-error-for="email"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="contact-subject">Asunto</label>
+            <select class="field__input" id="contact-subject" name="subject">
+              <option value="Residencias profesionales">Residencias profesionales</option>
+              <option value="Puesto junior en redes / infraestructura">Puesto junior en redes / infraestructura</option>
+              <option value="Colaboración en proyecto">Colaboración en proyecto</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="contact-message">Mensaje <span aria-hidden="true">*</span></label>
+            <textarea class="field__input field__textarea" id="contact-message" name="message" rows="5"
+                      required minlength="10" maxlength="1000" aria-describedby="contact-message-error contact-message-count"></textarea>
+            <p class="field__help" id="contact-message-count" data-char-count>0 / 1000</p>
+            <p class="field__error" id="contact-message-error" data-error-for="message"></p>
+          </div>
+
+          <p class="contact-form__note" id="form-note">Los campos marcados con * son obligatorios.</p>
+          <button class="btn btn--primary" type="submit">Enviar mensaje</button>
+          <p class="contact-form__status" role="status" aria-live="polite" data-form-status></p>
+        </form>
+
+        <aside class="contact__info reveal" aria-label="Otros medios de contacto">
+          <ul class="contact__list">
+            <li>
+              <span class="contact__label">Correo</span>
+              <a href="mailto:fernandoenriquegr@gmail.com">fernandoenriquegr@gmail.com</a>
+            </li>
+            <li>
+              <span class="contact__label">GitHub</span>
+              <a href="https://github.com/Fernandogr16" target="_blank" rel="noopener noreferrer">github.com/Fernandogr16</a>
+            </li>
+            <li>
+              <span class="contact__label">Ubicación</span>
+              <span>Irapuato, Guanajuato · disponible para reubicación, remoto o híbrido</span>
+            </li>
+            <li>
+              <span class="contact__label">CV</span>
+              <a href="docs/01_CV_Harvard_Gomez_Rodriguez_Fernando_Enrique.pdf" target="_blank" rel="noopener" download>Descargar CV (PDF)</a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== PIE DE PÁGINA ===================== -->
+  <footer class="site-footer">
+    <p>Diseñado y desarrollado por Fernando Enrique Gómez Rodríguez · HTML5, CSS3 y JavaScript Vanilla.</p>
+    <p class="site-footer__copy">© <span data-year>2026</span> · <a href="#top">Volver arriba ↑</a></p>
+  </footer>
+
+  <!-- ===================== MODAL TÉCNICO: OPENSTACK ===================== -->
+  <!-- <dialog> nativo: Esc lo cierra por defecto; el clic exterior se maneja en main.js -->
+  <dialog class="modal" id="modal-openstack" aria-labelledby="modal-openstack-title" data-modal>
+    <div class="modal__content">
+      <header class="modal__header">
+        <div>
+          <p class="modal__eyebrow">Caso técnico · Redes Convergentes · Mayo – Junio 2026</p>
+          <h2 class="modal__title" id="modal-openstack-title">Nube Privada con OpenStack</h2>
+        </div>
+        <button class="modal__close" type="button" aria-label="Cerrar detalle técnico" data-modal-close>&times;</button>
+      </header>
+
+      <div class="modal__body">
+        <section class="modal__section" aria-labelledby="os-contexto">
+          <h3 id="os-contexto">Contexto</h3>
+          <p>
+            Proyecto en equipo de 5 integrantes para desplegar una nube privada IaaS. Mi rol fue
+            <strong>responsable del nodo controlador</strong>: el nodo que concentra los servicios de gestión
+            de la nube y el panel web Horizon.
+          </p>
+        </section>
+
+        <!-- Diagrama de arquitectura de 2 nodos (estilizado en CSS) -->
+        <section class="modal__section" aria-labelledby="os-arquitectura">
+          <h3 id="os-arquitectura">Arquitectura de 2 nodos</h3>
+          <figure class="arch-diagram">
+            <div class="arch-diagram__host">
+              <p class="arch-diagram__host-label">Host físico · VirtualBox · Ubuntu Server</p>
+
+              <div class="arch-diagram__nodes">
+                <div class="arch-node arch-node--controller">
+                  <p class="arch-node__badge">Nodo 1</p>
+                  <h4 class="arch-node__title">Controlador</h4>
+                  <ul class="arch-node__services" aria-label="Servicios del nodo controlador">
+                    <li>Horizon (dashboard)</li>
+                    <li>Keystone (identidad)</li>
+                    <li>Glance (imágenes)</li>
+                    <li>Nova API / scheduler</li>
+                    <li>Neutron (red)</li>
+                  </ul>
+                </div>
+
+                <div class="arch-diagram__link" aria-hidden="true">
+                  <span class="arch-diagram__packet"></span>
+                  <span class="arch-diagram__link-label">Red de gestión</span>
+                </div>
+
+                <div class="arch-node arch-node--compute">
+                  <p class="arch-node__badge">Nodo 2</p>
+                  <h4 class="arch-node__title">Cómputo</h4>
+                  <ul class="arch-node__services" aria-label="Servicios del nodo de cómputo">
+                    <li>Nova compute (hipervisor)</li>
+                    <li>Agente de red Neutron</li>
+                  </ul>
+                  <ul class="arch-node__vms" aria-label="Instancias desplegadas">
+                    <li>Windows 10</li>
+                    <li>Windows Server</li>
+                    <li>Linux</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              Figura 1. Despliegue de 2 nodos: el controlador orquesta y expone Horizon; el nodo de cómputo ejecuta las 3 instancias.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="modal__section" aria-labelledby="os-retos">
+          <h3 id="os-retos">Retos técnicos resueltos</h3>
+          <ul class="challenge-list">
+            <li class="challenge">
+              <h4 class="challenge__title">Fallas de arranque por falta de recursos (memoria / CPU)</h4>
+              <p><strong>Problema:</strong> al virtualizar ambos nodos en VirtualBox sobre el mismo equipo físico, los recursos de memoria y CPU no alcanzaban y las instancias no lograban arrancar.</p>
+              <p><strong>Solución:</strong> migramos a una distribución ligera para reducir el consumo de recursos y liberar capacidad para las instancias.</p>
+            </li>
+            <li class="challenge">
+              <h4 class="challenge__title">Puesta en marcha de instancias heterogéneas</h4>
+              <p><strong>Problema:</strong> ejecutar sistemas operativos distintos (Windows y Linux) en la misma nube.</p>
+              <p><strong>Solución:</strong> carga de imágenes y lanzamiento de las instancias desde Horizon, validando su arranque y acceso.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="modal__section" aria-labelledby="os-resultados">
+          <h3 id="os-resultados">Resultados</h3>
+          <ul class="results-list">
+            <li><strong>2</strong> nodos operativos (controlador + cómputo)</li>
+            <li><strong>3</strong> instancias en ejecución: Windows 10, Windows Server y Linux</li>
+            <li><strong>5</strong> integrantes coordinados en el despliegue</li>
+          </ul>
+        </section>
+
+        <ul class="tech-list" aria-label="Tecnologías del proyecto">
+          <li>OpenStack</li><li>Ubuntu Server</li><li>VirtualBox</li><li>Horizon</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
