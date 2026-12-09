@@ -6,16 +6,54 @@
   <title>Fernando Enrique Gómez Rodríguez | Redes, Infraestructura y Ciberseguridad</title>
   <meta name="description" content="Portafolio de Fernando Enrique Gómez Rodríguez, estudiante de 9.º semestre de Ingeniería en Sistemas Computacionales con especialidad en Redes (ITESI). Proyectos de OpenStack, Cisco IOS, VoIP y más.">
   <meta name="author" content="Fernando Enrique Gómez Rodríguez">
-  <meta name="theme-color" content="#0b1120">
+  <meta name="theme-color" content="#111215">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fernandogr16.github.io/portafolio-fernando-gomez/">
 
-  <!-- Open Graph (vista previa al compartir el enlace) -->
+  <!-- Open Graph: vista previa al compartir el enlace (LinkedIn, WhatsApp, Slack…) -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fernando Gómez · Portafolio">
+  <meta property="og:url" content="https://fernandogr16.github.io/portafolio-fernando-gomez/">
   <meta property="og:title" content="Fernando Gómez | Redes, Infraestructura y Ciberseguridad">
-  <meta property="og:description" content="Estudiante de ISC (especialidad en Redes) en el ITESI. Cisco Networking Academy: CCNA ITN y Fundamentos de Linux.">
+  <meta property="og:description" content="Estudiante de 9.º semestre de ISC (especialidad en Redes) en el ITESI. Nube privada OpenStack, Cisco IOS (OSPF, VLSM, SSH) y VoIP con Asterisk. Certificaciones Cisco NetAcad y Google.">
+  <meta property="og:image" content="https://fernandogr16.github.io/portafolio-fernando-gomez/assets/img/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portafolio de Fernando Gómez: terminal interactiva y topología de red en estilo plano técnico, colores carbón y cobre.">
   <meta property="og:locale" content="es_MX">
 
-  <!-- Favicon en SVG inline: sin archivos ni dependencias externas -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1120'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' fill='%2364ffda'%3E&gt;_%3C/text%3E%3C/svg%3E">
+  <!-- Tarjeta grande para X/Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fernando Gómez | Redes, Infraestructura y Ciberseguridad">
+  <meta name="twitter:description" content="ISC (Redes) · ITESI. OpenStack, Cisco IOS, VoIP y laboratorios de ciberseguridad.">
+  <meta name="twitter:image" content="https://fernandogr16.github.io/portafolio-fernando-gomez/assets/img/og-cover.png">
+
+  <!-- Favicon en la paleta Blueprint & Cobre (marcas de registro + prompt) -->
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Datos estructurados (schema.org/Person): ayudan a buscadores y reclutadores -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Fernando Enrique Gómez Rodríguez",
+    "url": "https://fernandogr16.github.io/portafolio-fernando-gomez/",
+    "email": "mailto:fernandoenriquegr@gmail.com",
+    "jobTitle": "Estudiante de Ingeniería en Sistemas Computacionales (especialidad en Redes)",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Instituto Tecnológico Superior de Irapuato (ITESI)"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Irapuato",
+      "addressRegion": "Guanajuato",
+      "addressCountry": "MX"
+    },
+    "knowsAbout": ["Redes de computadoras", "Cisco IOS", "OSPF", "Subneteo IPv4/VLSM", "IPv6", "OpenStack", "Ubuntu Server", "Asterisk VoIP", "Ciberseguridad"],
+    "sameAs": ["https://github.com/Fernandogr16"]
+  }
+  </script>
 
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/main.js" defer></script>
@@ -179,6 +217,38 @@
               Topologías de hasta 3 redes LAN y 2 WAN con enrutamiento OSPF/OSPFv3 y EIGRP, subneteo VLSM, VLANs e IPv6.
               Routers y switches asegurados con acceso SSH, contraseñas cifradas y banners de advertencia.
             </p>
+            <!-- Mini diagrama (decorativo): 2 routers enlazados por OSPF; el texto de la tarjeta ya lo describe -->
+            <figure class="mini-diagram" data-draw aria-hidden="true">
+              <svg viewBox="0 0 320 104" focusable="false">
+                <rect class="topo-lan draw-fade" style="--d:.1" x="4" y="38" width="44" height="28"/>
+                <text class="topo-sub draw-fade" style="--d:.15" x="26" y="55" text-anchor="middle">LAN A</text>
+                <path class="topo-link topo-link--steel draw-path" pathLength="1" style="--d:.2" d="M48 52 H74"/>
+
+                <circle class="topo-router draw-fade" style="--d:.3" cx="96" cy="52" r="22"/>
+                <path class="topo-router-mark draw-path" pathLength="1" style="--d:.4" d="M85 47 H105 M101 43 L105 47 L101 51"/>
+                <path class="topo-router-mark draw-path" pathLength="1" style="--d:.45" d="M107 57 H87 M91 53 L87 57 L91 61"/>
+                <text class="topo-text draw-fade" style="--d:.5" x="96" y="94" text-anchor="middle">R1</text>
+
+                <path class="topo-link draw-path" pathLength="1" style="--d:.55" d="M118 52 H202"/>
+                <path class="topo-flow" pathLength="1" d="M118 52 H202"/>
+                <text class="topo-sub draw-fade" style="--d:.7" x="160" y="42" text-anchor="middle">OSPF · WAN</text>
+                <text class="topo-sub draw-fade" style="--d:.75" x="160" y="70" text-anchor="middle">SSH</text>
+
+                <circle class="topo-router draw-fade" style="--d:.6" cx="224" cy="52" r="22"/>
+                <path class="topo-router-mark draw-path" pathLength="1" style="--d:.7" d="M213 47 H233 M229 43 L233 47 L229 51"/>
+                <path class="topo-router-mark draw-path" pathLength="1" style="--d:.75" d="M235 57 H215 M219 53 L215 57 L219 61"/>
+                <text class="topo-text draw-fade" style="--d:.8" x="224" y="94" text-anchor="middle">R2</text>
+
+                <path class="topo-link topo-link--steel draw-path" pathLength="1" style="--d:.85" d="M246 52 H272"/>
+                <rect class="topo-lan draw-fade" style="--d:.9" x="272" y="38" width="44" height="28"/>
+                <text class="topo-sub draw-fade" style="--d:.95" x="294" y="55" text-anchor="middle">LAN B</text>
+
+                <rect class="topo-packet draw-fade" style="--d:1.6" x="-3" y="-3" width="6" height="6">
+                  <animateMotion dur="2.4s" repeatCount="indefinite" begin="indefinite" path="M118 52 H202" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/>
+                </rect>
+              </svg>
+              <figcaption><b>FIG. 02</b> — R1 ⇄ R2 · enrutamiento dinámico</figcaption>
+            </figure>
             <ul class="tech-list" aria-label="Tecnologías">
               <li>Cisco Packet Tracer</li><li>Cisco IOS</li><li>OSPF/OSPFv3</li><li>EIGRP</li><li>VLSM</li><li>IPv6</li><li>SSH</li>
             </ul>
@@ -333,7 +403,7 @@
       <div class="trajectory">
         <!-- Certificaciones -->
         <div class="certs">
-          <h3 class="subsection-title reveal">Certificaciones — Cisco Networking Academy</h3>
+          <h3 class="subsection-title reveal">Certificaciones</h3>
           <ul class="certs__list">
             <li class="cert-card reveal">
               <article aria-labelledby="cert-ccna">
@@ -341,6 +411,11 @@
                 <h4 class="cert-card__title" id="cert-ccna">CCNA: Introducción a las Redes</h4>
                 <p class="cert-card__date">Finalizado el <time datetime="2026-06-03">03 jun 2026</time></p>
                 <p class="cert-card__id"><span>Cert ID:</span> <code>bf409b7d-6d11-4a16-9cd4-641014193fac</code></p>
+                <p class="cert-card__links">
+                  <a class="cert-card__link" href="docs/certs/cisco-ccna-itn.pdf" target="_blank" rel="noopener noreferrer">
+                    Ver certificado (PDF)<span class="visually-hidden">: CCNA Introducción a las Redes (se abre en una pestaña nueva)</span>
+                  </a>
+                </p>
               </article>
             </li>
             <li class="cert-card reveal">
@@ -349,6 +424,43 @@
                 <h4 class="cert-card__title" id="cert-linux">Fundamentos de Linux (Linux Essentials)</h4>
                 <p class="cert-card__date">Finalizado el <time datetime="2026-07-08">08 jul 2026</time></p>
                 <p class="cert-card__id"><span>Cert ID:</span> <code>091f8ad3-2239-4cbc-8b81-3e33b3c931e7</code></p>
+                <p class="cert-card__links">
+                  <a class="cert-card__link" href="docs/certs/cisco-linux-essentials.pdf" target="_blank" rel="noopener noreferrer">
+                    Ver certificado (PDF)<span class="visually-hidden">: Fundamentos de Linux (se abre en una pestaña nueva)</span>
+                  </a>
+                </p>
+              </article>
+            </li>
+            <li class="cert-card cert-card--coursera reveal">
+              <article aria-labelledby="cert-google-ai">
+                <p class="cert-card__issuer">Google · Coursera</p>
+                <h4 class="cert-card__title" id="cert-google-ai">Google AI Essentials</h4>
+                <p class="cert-card__date">Emitido el <time datetime="2024-12-06">06 dic 2024</time></p>
+                <p class="cert-card__id"><span>Credential ID:</span> <code>K91HYZ9JHEVE</code></p>
+                <p class="cert-card__links">
+                  <a class="cert-card__link" href="docs/certs/google-ai-essentials.pdf" target="_blank" rel="noopener noreferrer">
+                    Ver certificado (PDF)<span class="visually-hidden">: Google AI Essentials (se abre en una pestaña nueva)</span>
+                  </a>
+                  <a class="cert-card__link" href="https://coursera.org/verify/K91HYZ9JHEVE" target="_blank" rel="noopener noreferrer">
+                    Verificar credencial<span class="visually-hidden">: Google AI Essentials en Coursera (se abre en una pestaña nueva)</span>
+                  </a>
+                </p>
+              </article>
+            </li>
+            <li class="cert-card cert-card--coursera reveal">
+              <article aria-labelledby="cert-google-marketing">
+                <p class="cert-card__issuer">Google · Coursera</p>
+                <h4 class="cert-card__title" id="cert-google-marketing">Foundations of Digital Marketing and E-commerce</h4>
+                <p class="cert-card__date">Emitido el <time datetime="2024-12-06">06 dic 2024</time></p>
+                <p class="cert-card__id"><span>Credential ID:</span> <code>G5U7FTRUGLMF</code></p>
+                <p class="cert-card__links">
+                  <a class="cert-card__link" href="docs/certs/google-digital-marketing.pdf" target="_blank" rel="noopener noreferrer">
+                    Ver certificado (PDF)<span class="visually-hidden">: Foundations of Digital Marketing and E-commerce (se abre en una pestaña nueva)</span>
+                  </a>
+                  <a class="cert-card__link" href="https://coursera.org/verify/G5U7FTRUGLMF" target="_blank" rel="noopener noreferrer">
+                    Verificar credencial<span class="visually-hidden">: Foundations of Digital Marketing and E-commerce en Coursera (se abre en una pestaña nueva)</span>
+                  </a>
+                </p>
               </article>
             </li>
           </ul>
@@ -457,6 +569,18 @@
               <span class="contact__label">GitHub</span>
               <a href="https://github.com/Fernandogr16" target="_blank" rel="noopener noreferrer">github.com/Fernandogr16</a>
             </li>
+            <!-- PENDIENTE: quita el comentario y escribe tu usuario real de LinkedIn.
+            <li>
+              <span class="contact__label">LinkedIn</span>
+              <a href="https://www.linkedin.com/in/TU-USUARIO/" target="_blank" rel="noopener noreferrer">linkedin.com/in/TU-USUARIO</a>
+            </li>
+            -->
+            <!-- PENDIENTE: quita el comentario y escribe tu usuario público de TryHackMe.
+            <li>
+              <span class="contact__label">TryHackMe</span>
+              <a href="https://tryhackme.com/p/TU-USUARIO" target="_blank" rel="noopener noreferrer">tryhackme.com/p/TU-USUARIO</a>
+            </li>
+            -->
             <li>
               <span class="contact__label">Ubicación</span>
               <span>Irapuato, Guanajuato · disponible para reubicación, remoto o híbrido</span>
@@ -474,7 +598,7 @@
   <!-- ===================== PIE DE PÁGINA ===================== -->
   <footer class="site-footer">
     <p>Diseñado y desarrollado por Fernando Enrique Gómez Rodríguez · HTML5, CSS3 y JavaScript Vanilla.</p>
-    <p class="site-footer__copy">© <span data-year>2026</span> · <a href="#top">Volver arriba ↑</a></p>
+    <p class="site-footer__copy">© <span data-year>2026</span> · <a href="#inicio">Volver arriba ↑</a></p>
   </footer>
 
   <!-- ===================== MODAL TÉCNICO: OPENSTACK ===================== -->

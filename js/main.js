@@ -14,7 +14,8 @@
    08. Fondo de topología de red (canvas del Hero)
    09. Barra de progreso de lectura y línea de tiempo progresiva
    10. Tarjetas: spotlight, tilt 3D y badges en cascada
-   11. Arranque
+   11. Identidad "Blueprint": marcas CAD, HUD, scramble, topología SVG y trazos
+   12. Arranque
    ========================================================================== */
 
 'use strict';
@@ -52,9 +53,42 @@ const PROFILE = {
     { name: 'Videollamadas P2P y Servidor VoIP', category: 'Desarrollo Web / VoIP', date: 'Feb–Mar 2026', stack: 'Node.js, Socket.io, WebRTC, Asterisk, Zoiper' },
     { name: 'Brazo Robótico por Gestos', category: 'Hardware / IA', date: 'Oct–Dic 2025', stack: 'Arduino Uno, servomotores, cámara' }
   ],
+  // pdf: ruta en el repositorio (nombres sin espacios; encodeURI se mantiene por seguridad).
   certs: [
-    { name: 'CCNA: Introducción a las Redes', issuer: 'Cisco Networking Academy', date: '03 jun 2026', id: 'bf409b7d-6d11-4a16-9cd4-641014193fac' },
-    { name: 'Fundamentos de Linux', issuer: 'Cisco Networking Academy', date: '08 jul 2026', id: '091f8ad3-2239-4cbc-8b81-3e33b3c931e7' }
+    {
+      name: 'CCNA: Introducción a las Redes',
+      issuer: 'Cisco Networking Academy (ITESI)',
+      date: '03 jun 2026',
+      idLabel: 'Cert ID',
+      id: 'bf409b7d-6d11-4a16-9cd4-641014193fac',
+      pdf: 'docs/certs/cisco-ccna-itn.pdf'
+    },
+    {
+      name: 'Fundamentos de Linux',
+      issuer: 'Cisco Networking Academy (ITESI)',
+      date: '08 jul 2026',
+      idLabel: 'Cert ID',
+      id: '091f8ad3-2239-4cbc-8b81-3e33b3c931e7',
+      pdf: 'docs/certs/cisco-linux-essentials.pdf'
+    },
+    {
+      name: 'Google AI Essentials',
+      issuer: 'Google · Coursera',
+      date: '06 dic 2024',
+      idLabel: 'Credential ID',
+      id: 'K91HYZ9JHEVE',
+      verify: 'https://coursera.org/verify/K91HYZ9JHEVE',
+      pdf: 'docs/certs/google-ai-essentials.pdf'
+    },
+    {
+      name: 'Foundations of Digital Marketing and E-commerce',
+      issuer: 'Google · Coursera',
+      date: '06 dic 2024',
+      idLabel: 'Credential ID',
+      id: 'G5U7FTRUGLMF',
+      verify: 'https://coursera.org/verify/G5U7FTRUGLMF',
+      pdf: 'docs/certs/google-digital-marketing.pdf'
+    }
   ],
   skills: {
     'Redes': 'Cisco IOS, OSPF, OSPFv3, EIGRP, VLANs, subneteo IPv4/VLSM, IPv6, SSH',
@@ -252,7 +286,37 @@ function initTerminal() {
     scrollToEnd();
   };
 
-  const row = (left, right, width = 22) => `  ${left.padEnd(width)}${right}`;
+  /**
+   * Imprime una lista clave-valor en 2 columnas reales (CSS grid), para que las
+   * descripciones largas se ajusten dentro de su propia columna y nunca se desfasen.
+   * @param {Array<[string, string]>} rows
+   */
+  const printRows = (rows) => {
+    const grid = document.createElement('div');
+    grid.className = 'terminal__kv';
+    rows.forEach(([key, value]) => {
+      const keyEl = document.createElement('span');
+      keyEl.className = 'terminal__kv-key';
+      keyEl.textContent = key;
+      const valueEl = document.createElement('span');
+      valueEl.className = 'terminal__kv-value';
+      valueEl.textContent = value;
+      grid.append(keyEl, valueEl);
+    });
+    output.append(grid);
+    trimOutput();
+    scrollToEnd();
+  };
+
+  /** Imprime un bloque preformateado (arte ASCII) que se desplaza dentro de la terminal si no cabe. */
+  const printArt = (lines, type = 'accent') => {
+    const pre = document.createElement('pre');
+    pre.className = `terminal__art terminal__line--${type}`;
+    pre.textContent = lines.join('\n');
+    output.append(pre);
+    trimOutput();
+    scrollToEnd();
+  };
 
   /* ---------- Comandos ---------- */
   const SECTIONS = { inicio: 'inicio', proyectos: 'proyectos', stack: 'stack', trayectoria: 'trayectoria', contacto: 'contacto' };
@@ -262,22 +326,27 @@ function initTerminal() {
       description: 'Muestra esta ayuda',
       run() {
         print('Comandos disponibles:', 'accent');
+        const rows = [];
         Object.entries(commands)
           .filter(([, cmd]) => !cmd.hidden)
-          .forEach(([name, cmd]) => print(row(name, cmd.description)));
+          .forEach(([name, cmd]) => rows.push([name, cmd.description]));
+        printRows(rows);
         print('');
         print('Atajos: ↑/↓ historial · Tab autocompletar · Ctrl+L limpiar', 'muted');
+        print('Pista: hay un comando oculto que dibuja la red… prueba a hacer un "sketch".', 'muted');
       }
     },
     whoami: {
       description: 'Quién soy',
       run() {
         print(PROFILE.name, 'accent');
-        print(row('carrera', PROFILE.career, 12));
-        print(row('escuela', PROFILE.school, 12));
-        print(row('avance', PROFILE.semester, 12));
-        print(row('ubicación', PROFILE.location, 12));
-        print(row('objetivo', PROFILE.goal, 12));
+        printRows([
+          ['carrera', PROFILE.career],
+          ['escuela', PROFILE.school],
+          ['avance', PROFILE.semester],
+          ['ubicación', PROFILE.location],
+          ['objetivo', PROFILE.goal]
+        ]);
       }
     },
     'show projects': {
@@ -294,13 +363,15 @@ function initTerminal() {
       }
     },
     'show certs': {
-      description: 'Certificaciones de Cisco Networking Academy',
+      description: 'Certificaciones (Cisco y Google)',
       run() {
-        print('Certificaciones verificadas:', 'accent');
+        print(`Certificaciones (${PROFILE.certs.length}):`, 'accent');
         PROFILE.certs.forEach((c) => {
           print(`  ✔ ${c.name}`, 'success');
-          print(`      ${c.issuer} · finalizado ${c.date}`, 'muted');
-          print(`      Cert ID: ${c.id}`, 'muted');
+          print(`      ${c.issuer} · ${c.date}`, 'muted');
+          print(`      ${c.idLabel}: ${c.id}`, 'muted');
+          printLink('      ', 'ver PDF', encodeURI(c.pdf));
+          if (c.verify) printLink('      ', 'verificar credencial', c.verify);
         });
       }
     },
@@ -318,7 +389,7 @@ function initTerminal() {
       description: 'Stack tecnológico por categoría',
       run() {
         print('Stack tecnológico:', 'accent');
-        Object.entries(PROFILE.skills).forEach(([area, list]) => print(row(area, list, 15)));
+        printRows(Object.entries(PROFILE.skills));
       }
     },
     'ping github': {
@@ -383,6 +454,27 @@ function initTerminal() {
       description: 'Limpia la pantalla',
       run() { output.replaceChildren(); }
     },
+    sketch: {
+      hidden: true,               // easter egg: no aparece en help ni en el autocompletado
+      description: '',
+      run() {
+        printArt([
+          ' .------------------------------.',
+          ' | [#][#][#][#] [#][#][#][#] o  |',
+          ' |  1  2  3  4   5  6  7  8  o  |',
+          " '--------------+---------------'",
+          '                | Gi0/1',
+          '         .------+------.',
+          '        /  R1 · ITESI   \\',
+          '       |\\_______________/|',
+          '       |   <=  OSPF  =>  |',
+          '        \\_______________/'
+        ]);
+        print('');
+        print(`  — Fernando E. Gómez R. · ${new Date().getFullYear()}`, 'muted');
+        print('  SW1 ⇄ R1 · Gi0/1 up · OSPF', 'success');
+      }
+    },
     sudo: {
       hidden: true,
       description: '',
@@ -396,7 +488,8 @@ function initTerminal() {
     certs: 'show certs', 'show cert': 'show certs', certificaciones: 'show certs',
     ping: 'ping github', 'ping github.com': 'ping github',
     contacto: 'contact', ayuda: 'help', '?': 'help', cls: 'clear', dir: 'ls',
-    'show skills': 'skills', 'show ver': 'show version'
+    'show skills': 'skills', 'show ver': 'show version',
+    dibujo: 'sketch', ascii: 'sketch'
   };
 
   /** Resuelve el texto escrito a { name, args } buscando primero frases de varias palabras. */
@@ -704,6 +797,7 @@ function initProjectFilter() {
   const applyFilter = (button) => {
     prepareCards();
     const filter = button.dataset.filter;
+    grid.classList.toggle('is-filtered', filter !== 'all');   // el bento reparte columnas al filtrar
 
     buttons.forEach((btn) => {
       const active = btn === button;
@@ -1084,7 +1178,8 @@ function initNetworkCanvas() {
   canvas.setAttribute('aria-hidden', 'true');
   hero.prepend(canvas);
 
-  const RGB = { link: '143, 155, 189', node: '204, 214, 246', accent: '100, 255, 218', blue: '122, 162, 247' };
+  // Paleta "Blueprint & Cobre": enlaces gris cálido, nodos hueso, tráfico cobre y acero.
+  const RGB = { link: '154, 152, 144', node: '242, 239, 233', accent: '255, 107, 53', blue: '92, 156, 230' };
   const POINTER_RADIUS = 150;
   const MAX_PACKETS = 14;
 
@@ -1224,55 +1319,51 @@ function initNetworkCanvas() {
       }
     }
 
-    // Enlaces temporales hacia el cursor
+    // Enlaces temporales hacia el cursor + retícula de mira (crosshair) de plano
     if (pointer.active) {
       for (const n of nodes) {
         const d = Math.sqrt(dist2(n, pointer));
         if (d >= POINTER_RADIUS + 20) continue;
-        ctx.strokeStyle = `rgba(${RGB.accent}, ${((1 - d / (POINTER_RADIUS + 20)) * 0.45).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${RGB.accent}, ${((1 - d / (POINTER_RADIUS + 20)) * 0.4).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(pointer.x, pointer.y);
         ctx.lineTo(n.x, n.y);
         ctx.stroke();
       }
+      ctx.strokeStyle = `rgba(${RGB.accent}, 0.7)`;
+      ctx.beginPath();
+      ctx.moveTo(pointer.x - 14, pointer.y); ctx.lineTo(pointer.x - 4, pointer.y);
+      ctx.moveTo(pointer.x + 4, pointer.y);  ctx.lineTo(pointer.x + 14, pointer.y);
+      ctx.moveTo(pointer.x, pointer.y - 14); ctx.lineTo(pointer.x, pointer.y - 4);
+      ctx.moveTo(pointer.x, pointer.y + 4);  ctx.lineTo(pointer.x, pointer.y + 14);
+      ctx.stroke();
     }
 
-    // Paquetes en tránsito (halo + núcleo; sin shadowBlur, que es costoso)
+    // Paquetes en tránsito: cuadros sólidos con halo tenue (sin shadowBlur, que es costoso)
     for (const p of packets) {
       const x = p.from.x + (p.to.x - p.from.x) * p.t;
       const y = p.from.y + (p.to.y - p.from.y) * p.t;
-      ctx.fillStyle = `rgba(${p.rgb}, 0.16)`;
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = `rgba(${p.rgb}, 0.14)`;
+      ctx.fillRect(x - 5, y - 5, 10, 10);
       ctx.fillStyle = `rgba(${p.rgb}, 0.95)`;
-      ctx.beginPath();
-      ctx.arc(x, y, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(x - 2, y - 2, 4, 4);
     }
 
-    // Nodos: routers con anillo; pulso expansivo al recibir un paquete
+    // Nodos: routers como cuadros con marco (estilo plano); pulso cuadrado al recibir un paquete
     for (const n of nodes) {
       if (n.pulse > 0) {
-        ctx.strokeStyle = `rgba(${RGB.accent}, ${(n.pulse * 0.45).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 4 + (1 - n.pulse) * 12, 0, Math.PI * 2);
-        ctx.stroke();
+        const size = 6 + (1 - n.pulse) * 20;
+        ctx.strokeStyle = `rgba(${RGB.accent}, ${(n.pulse * 0.5).toFixed(3)})`;
+        ctx.strokeRect(n.x - size / 2, n.y - size / 2, size, size);
       }
       if (n.hub) {
-        ctx.fillStyle = `rgba(${RGB.accent}, 0.75)`;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${RGB.accent}, ${(0.22 + n.pulse * 0.4).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 5.5, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.fillStyle = `rgba(${RGB.accent}, 0.85)`;
+        ctx.fillRect(n.x - 2.5, n.y - 2.5, 5, 5);
+        ctx.strokeStyle = `rgba(${RGB.node}, ${(0.28 + n.pulse * 0.4).toFixed(3)})`;
+        ctx.strokeRect(n.x - 6.5, n.y - 6.5, 13, 13);
       } else {
-        ctx.fillStyle = `rgba(${RGB.node}, ${(0.42 + n.pulse * 0.5).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = `rgba(${RGB.node}, ${(0.4 + n.pulse * 0.5).toFixed(3)})`;
+        ctx.fillRect(n.x - 1.5, n.y - 1.5, 3, 3);
       }
     }
   }
@@ -1402,7 +1493,7 @@ function initCardEffects() {
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!finePointer.matches) return;
 
-  const MAX_TILT = 6;   // grados: sutil a propósito
+  const MAX_TILT = 3;   // grados: mínimo, acorde con la estética de plano técnico
   const cards = $$('.project-card__inner, .stack-card, .cert-card');
 
   cards.forEach((card) => {
@@ -1456,13 +1547,281 @@ function initCardEffects() {
 }
 
 /* ==========================================================================
-   11. ARRANQUE
+   11. IDENTIDAD "BLUEPRINT": MARCAS CAD, HUD, SCRAMBLE, TOPOLOGÍA SVG Y TRAZOS
+   ========================================================================== */
+
+/** Marcas de registro "+" en las 4 esquinas de los contenedores clave (decorativas). */
+function initCadMarks() {
+  const TARGETS = [
+    '.terminal',
+    '.subnet-calc',
+    '.contact-form',
+    '.project-card--featured .project-card__inner',
+    '.arch-diagram__host'
+  ];
+  $$(TARGETS.join(',')).forEach((el) => {
+    if ($(':scope > .cad-marks', el)) return;
+    const marks = document.createElement('span');
+    marks.className = 'cad-marks';
+    marks.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 4; i += 1) marks.append(document.createElement('i'));
+    el.append(marks);
+  });
+}
+
+/**
+ * HUD discreto (esquina inferior derecha, solo escritorio con ratón):
+ * coordenadas del cursor en la página, sección activa y estado del enlace.
+ */
+function initHud() {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (!finePointer.matches) return;
+
+  const hud = document.createElement('div');
+  hud.className = 'hud';
+  hud.setAttribute('aria-hidden', 'true');
+
+  // Estructura construida con nodos (sin innerHTML) para mantener el patrón seguro.
+  const group = (label, key) => {
+    const wrap = document.createElement('span');
+    wrap.className = 'hud__group';
+    if (label) wrap.append(label);
+    const value = document.createElement('span');
+    value.className = 'hud__value';
+    value.dataset.hud = key;
+    wrap.append(value);
+    return [wrap, value];
+  };
+  const sep = () => Object.assign(document.createElement('span'), { className: 'hud__sep' });
+
+  const [xGroup, xValue] = group('X ', 'x');
+  const [yGroup, yValue] = group('Y ', 'y');
+  const [secGroup, secValue] = group('SEC ', 'sec');
+  const [linkGroup, linkValue] = group('', 'link');
+  const led = Object.assign(document.createElement('span'), { className: 'hud__led' });
+  linkGroup.prepend(led, 'ENLACE ');
+
+  hud.append(xGroup, yGroup, sep(), secGroup, sep(), linkGroup);
+  document.body.append(hud);
+
+  const pad = (n) => String(Math.max(0, Math.round(n))).padStart(4, '0');
+  xValue.textContent = '0000';
+  yValue.textContent = '0000';
+
+  /* Coordenadas del cursor (en píxeles de página), una actualización por cuadro */
+  let frame = 0;
+  let last = null;
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    last = event;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      xValue.textContent = pad(last.pageX);
+      yValue.textContent = pad(last.pageY);
+    });
+  }, { passive: true });
+
+  /* Sección activa: se lee del enlace marcado por initActiveNav */
+  const updateSection = () => {
+    const active = $('[data-nav-link].is-active') || $('[data-nav-link]');
+    if (!active) return;
+    const num = $('.nav__num', active)?.textContent.replace('.', '').trim() || '';
+    const label = active.textContent.replace($('.nav__num', active)?.textContent || '', '').trim();
+    secValue.textContent = `${num} ${label}`.toUpperCase();
+  };
+  // Reacciona cuando initActiveNav cambia la clase .is-active de un enlace.
+  const navMenu = $('[data-nav-menu]');
+  if (navMenu && 'MutationObserver' in window) {
+    new MutationObserver(updateSection).observe(navMenu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+  updateSection();
+
+  /* Estado del enlace: navigator.onLine + RTT estimado si el navegador lo expone */
+  const connection = navigator.connection;
+  const updateLink = () => {
+    const online = navigator.onLine;
+    hud.classList.toggle('is-offline', !online);
+    const rtt = online && connection && typeof connection.rtt === 'number' && connection.rtt > 0 ? ` · RTT ${connection.rtt}MS` : '';
+    linkValue.textContent = online ? `UP${rtt}` : 'DOWN';
+  };
+  window.addEventListener('online', updateLink);
+  window.addEventListener('offline', updateLink);
+  connection?.addEventListener?.('change', updateLink);
+  updateLink();
+
+  requestAnimationFrame(() => hud.classList.add('is-ready'));
+}
+
+/**
+ * Decodificación (scramble) del subtítulo del Hero al cargar.
+ * El texto real queda disponible para lectores de pantalla desde el inicio;
+ * la animación es aria-hidden. Al ser monoespaciado, no provoca saltos de línea.
+ */
+function initScramble() {
+  const el = $('.hero__subtitle');
+  if (!el || prefersReducedMotion.matches) return;
+
+  const finalText = el.textContent.trim().replace(/\s+/g, ' ');
+  const GLYPHS = '01<>/\\[]{}#*+=_-:;ABCDEFXabcdef';
+  const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+
+  const srText = Object.assign(document.createElement('span'), { className: 'visually-hidden', textContent: finalText });
+  const visual = document.createElement('span');
+  visual.setAttribute('aria-hidden', 'true');
+  const decoded = document.createTextNode('');
+  const pending = Object.assign(document.createElement('span'), { className: 'scramble__glyph' });
+  visual.append(decoded, pending);
+  el.replaceChildren(srText, visual);
+
+  const DELAY = 300;
+  const DURATION = 1500;
+  const SWAP_EVERY = 50;   // ms entre cambios de glifos (evita parpadeo excesivo)
+  const start = performance.now() + DELAY;
+  let lastSwap = 0;
+
+  const tick = (now) => {
+    const progress = clamp((now - start) / DURATION);
+    const revealed = Math.floor(progress * finalText.length);
+    decoded.data = finalText.slice(0, revealed);
+
+    if (now - lastSwap > SWAP_EVERY) {
+      lastSwap = now;
+      let rest = '';
+      for (let i = revealed; i < finalText.length; i += 1) {
+        rest += finalText[i] === ' ' ? ' ' : randomGlyph();
+      }
+      pending.textContent = rest;
+    }
+
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = finalText;      // estado final limpio
+  };
+  requestAnimationFrame(tick);
+}
+
+/**
+ * Vista previa de la topología OpenStack dentro de la tarjeta destacada (SVG en línea).
+ * Se construye con DOMParser a partir de una plantilla estática (sin datos externos).
+ */
+function initTopologyPreview() {
+  const card = $('.project-card--featured .project-card__inner');
+  if (!card || $('.topo-preview', card)) return;
+
+  const svgMarkup = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" focusable="false">
+  <path class="topo-frame draw-path" pathLength="1" style="--d:0" d="M16 42 H464 V266 H16 Z"/>
+  <text class="topo-sub draw-fade" style="--d:.2" x="24" y="36">HOST FÍSICO · VIRTUALBOX · UBUNTU SERVER</text>
+
+  <rect class="topo-node topo-node--ctrl draw-fade" style="--d:.35" x="40" y="70" width="150" height="78"/>
+  <rect class="topo-tick draw-fade" style="--d:.35" x="40" y="70" width="6" height="6"/>
+  <text class="topo-text draw-fade" style="--d:.45" x="54" y="96">CONTROLADOR</text>
+  <text class="topo-sub draw-fade" style="--d:.5" x="54" y="114">Keystone · Glance</text>
+  <text class="topo-sub draw-fade" style="--d:.55" x="54" y="128">Nova API · Neutron</text>
+
+  <rect class="topo-node topo-node--comp draw-fade" style="--d:.45" x="290" y="70" width="150" height="78"/>
+  <text class="topo-text draw-fade" style="--d:.55" x="304" y="96">CÓMPUTO</text>
+  <text class="topo-sub draw-fade" style="--d:.6" x="304" y="114">Nova compute</text>
+  <text class="topo-sub draw-fade" style="--d:.65" x="304" y="128">Agente Neutron</text>
+
+  <path class="topo-link draw-path" pathLength="1" style="--d:.6" d="M190 109 H290"/>
+  <path class="topo-flow" pathLength="1" d="M190 109 H290"/>
+  <text class="topo-sub draw-fade" style="--d:.8" x="240" y="100" text-anchor="middle">GESTIÓN</text>
+
+  <path class="topo-link draw-path" pathLength="1" style="--d:.8" d="M115 148 V200"/>
+  <rect class="topo-vm draw-fade" style="--d:1" x="62" y="200" width="106" height="38"/>
+  <text class="topo-text draw-fade" style="--d:1.05" x="115" y="217" text-anchor="middle">HORIZON</text>
+  <text class="topo-sub draw-fade" style="--d:1.1" x="115" y="230" text-anchor="middle">panel web</text>
+
+  <path class="topo-link topo-link--steel draw-path" pathLength="1" style="--d:.85" d="M365 148 V174 H293 V200"/>
+  <path class="topo-link topo-link--steel draw-path" pathLength="1" style="--d:.9" d="M365 148 V174 H359 V200"/>
+  <path class="topo-link topo-link--steel draw-path" pathLength="1" style="--d:.95" d="M365 148 V174 H425 V200"/>
+  <path class="topo-flow" pathLength="1" d="M365 148 V174 H425 V200"/>
+  <rect class="topo-vm draw-fade" style="--d:1.1" x="264" y="200" width="58" height="38"/>
+  <rect class="topo-vm draw-fade" style="--d:1.15" x="330" y="200" width="58" height="38"/>
+  <rect class="topo-vm draw-fade" style="--d:1.2" x="396" y="200" width="58" height="38"/>
+  <text class="topo-sub draw-fade" style="--d:1.2" x="293" y="223" text-anchor="middle">WIN 10</text>
+  <text class="topo-sub draw-fade" style="--d:1.25" x="359" y="223" text-anchor="middle">WIN SRV</text>
+  <text class="topo-sub draw-fade" style="--d:1.3" x="425" y="223" text-anchor="middle">LINUX</text>
+
+  <rect class="topo-packet draw-fade" style="--d:1.6" x="-3" y="-3" width="6" height="6">
+    <animateMotion dur="2.6s" repeatCount="indefinite" begin="indefinite" path="M190 109 H290" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/>
+  </rect>
+  <rect class="topo-packet draw-fade" style="--d:1.6" x="-3" y="-3" width="6" height="6">
+    <animateMotion dur="2.2s" repeatCount="indefinite" begin="indefinite" path="M365 148 V174 H359 V200"/>
+  </rect>
+</svg>`;
+
+  const doc = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (svg.nodeName !== 'svg') return;
+
+  const figure = document.createElement('figure');
+  figure.className = 'topo-preview';
+  figure.dataset.draw = '';
+  figure.setAttribute('aria-hidden', 'true');   // la información ya está en el texto de la tarjeta
+
+  const label = document.createElement('figcaption');
+  label.className = 'topo-preview__label';
+  const fig = document.createElement('b');
+  fig.textContent = 'FIG. 01';
+  label.append(fig, ' — Topología de 2 nodos');
+
+  figure.append(label, document.importNode(svg, true));
+
+  // Se coloca antes del pie (botón) en móvil; en escritorio el grid lo lleva a la derecha.
+  const footer = $('.project-card__footer', card);
+  card.insertBefore(figure, footer || null);
+}
+
+/**
+ * Trazos SVG que se "dibujan" al entrar en pantalla ([data-draw] → .is-drawn).
+ * Después del trazo se inician los paquetes SMIL (salvo movimiento reducido).
+ */
+function initDrawOnScroll() {
+  const targets = $$('[data-draw]');
+  if (!targets.length) return;
+
+  const startPackets = (el) => {
+    if (prefersReducedMotion.matches) return;
+    setTimeout(() => {
+      $$('animateMotion', el).forEach((anim) => anim.beginElement?.());
+    }, 1500);
+  };
+
+  const draw = (el) => {
+    el.classList.add('is-drawn');
+    startPackets(el);
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach(draw);
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      draw(entry.target);
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.35 });
+
+  targets.forEach((el) => observer.observe(el));
+}
+
+/* ==========================================================================
+   12. ARRANQUE
    ========================================================================== */
 function initYear() {
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 }
 
 function init() {
+  // Primero se inyectan los elementos decorativos para que el resto los encuentre.
+  initTopologyPreview();
+  initCadMarks();
+  initScramble();
   initReveal();
   initHeaderShadow();
   initActiveNav();
@@ -1475,6 +1834,8 @@ function init() {
   initNetworkCanvas();
   initScrollEffects();
   initCardEffects();
+  initDrawOnScroll();
+  initHud();
   initYear();
 }
 
